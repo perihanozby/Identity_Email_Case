@@ -1,0 +1,279 @@
+﻿
+@model Identity_Email_Case.ViewModels.LoginViewModel
+
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Sign In";
+}
+
+<aside class="auth-brand">
+
+    <div class="brand-logo">
+        Postiva
+    </div>
+
+    <div class="brand-content">
+
+        <div class="brand-illustration">
+
+            <svg viewBox="0 0 240 200"
+                 width="240"
+                 aria-hidden="true">
+
+                <circle cx="120" cy="100" r="94"
+                        fill="white" opacity=".07" />
+
+                <circle cx="120" cy="100" r="73"
+                        fill="white" opacity=".07" />
+
+                <rect x="37" y="38"
+                      width="166" height="124"
+                      rx="13" fill="#EEF0FF" />
+
+                <rect x="37" y="38"
+                      width="166" height="24"
+                      rx="8" fill="#B8C4FF" />
+
+                <circle cx="49" cy="50"
+                        r="3" fill="#3448A5" />
+
+                <circle cx="60" cy="50"
+                        r="3" fill="#6375CF" />
+
+                @for (int i = 0; i < 3; i++)
+                {
+                    <rect x="49" y="@(72 + i * 27)"
+                          width="142" height="21"
+                          rx="4" fill="white" />
+
+                    <circle cx="62" cy="@(82 + i * 27)"
+                            r="6" fill="#8EA0FD" />
+
+                    <rect x="75" y="@(77 + i * 27)"
+                          width="75" height="4"
+                          rx="2" fill="#6375CF" />
+
+                    <rect x="75" y="@(85 + i * 27)"
+                          width="99" height="3"
+                          rx="2" fill="#B8C4FF" />
+                }
+
+                <circle cx="194" cy="151"
+                        r="26" fill="#8EA0FD" />
+
+                <path d="M183 151 L191 159 L205 143"
+                      stroke="white"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      fill="none" />
+
+            </svg>
+
+        </div>
+
+        <h1>
+            Your inbox. Your space. Your productivity.
+        </h1>
+
+        <p>
+            Stay connected and focus on what matters most.
+        </p>
+
+    </div>
+
+    <div class="brand-footer">
+        &copy; @DateTime.Now.Year Postiva.
+        All rights reserved.
+    </div>
+
+</aside>
+
+<main class="auth-main">
+
+    <div class="auth-form-wrapper">
+
+        <div class="auth-header">
+
+            <span class="auth-eyebrow">
+                WELCOME BACK
+            </span>
+
+            <h2>Sign in to Postiva</h2>
+
+            <p>
+                Enter your credentials to access your inbox.
+            </p>
+
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success" role="alert">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["WarningMessage"] != null)
+        {
+            <div class="alert alert-warning" role="alert">
+                @TempData["WarningMessage"]
+            </div>
+        }
+
+        <form asp-controller="Login"
+              asp-action="SignIn"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="validation-error">
+            </div>
+
+            <div class="mb-4">
+
+                <label asp-for="EmailOrUserName"
+                       class="form-label">
+                </label>
+
+                <input asp-for="EmailOrUserName"
+                       class="form-control"
+                       placeholder="Enter email or username"
+                       autocomplete="username" />
+
+                <span asp-validation-for="EmailOrUserName"
+                      class="validation-error">
+                </span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="Password"
+                       class="form-label">
+                </label>
+
+                <div class="password-wrapper">
+
+                    <input asp-for="Password"
+                           class="form-control password-input"
+                           type="password"
+                           placeholder="Enter your password"
+                           autocomplete="current-password" />
+
+                    <button type="button"
+                            id="togglePassword"
+                            class="password-toggle"
+                            aria-label="Show password"
+                            aria-pressed="false">
+
+                        <svg width="21" height="21"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M2 12s3.6-7 10-7
+                                     10 7 10 7-3.6 7-10 7
+                                     -10-7-10-7z" />
+
+                            <circle cx="12" cy="12" r="3" />
+
+                            <path id="eyeSlash"
+                                  d="M3 3L21 21"
+                                  style="display:none" />
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+                <span asp-validation-for="Password"
+                      class="validation-error">
+                </span>
+
+            </div>
+
+            <div class="login-options">
+
+                <div class="form-check">
+
+                    <input asp-for="RememberMe"
+                           class="form-check-input" />
+
+                    <label asp-for="RememberMe"
+                           class="form-check-label">
+                    </label>
+
+                </div>
+
+                <span class="forgot-password-disabled">
+                    Forgot password?
+                </span>
+
+            </div>
+
+            <button type="submit"
+                    class="auth-button">
+                Sign In
+            </button>
+
+        </form>
+
+        <div class="auth-switch">
+
+            Don't have an account?
+
+            <a asp-controller="Register"
+               asp-action="SignUp">
+                Create account
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+@section Scripts {
+
+    <script>
+
+        const passwordInput =
+            document.getElementById("Password");
+
+        const togglePassword =
+            document.getElementById("togglePassword");
+
+        const eyeSlash =
+            document.getElementById("eyeSlash");
+
+        togglePassword.addEventListener("click", function () {
+
+            const isHidden =
+                passwordInput.type === "password";
+
+            passwordInput.type =
+                isHidden ? "text" : "password";
+
+            eyeSlash.style.display =
+                isHidden ? "block" : "none";
+
+            this.setAttribute(
+                "aria-label",
+                isHidden ? "Hide password" : "Show password"
+            );
+
+            this.setAttribute(
+                "aria-pressed",
+                String(isHidden)
+            );
+
+        });
+
+    </script>
+
+}

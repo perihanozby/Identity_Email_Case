@@ -1,6 +1,7 @@
 using Identity_Email_Case.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Identity_Email_Case.Controllers
 {
@@ -12,7 +13,8 @@ namespace Identity_Email_Case.Controllers
         {
             _logger = logger;
         }
-
+        
+        [Authorize]
         public IActionResult Index()
         {
             return View();

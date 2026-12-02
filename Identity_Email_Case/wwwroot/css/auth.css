@@ -259,3 +259,168 @@ body {
         font-size: 28px;
     }
 }
+
+/* Email Verification */
+
+.verification-icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #EEF0FF;
+    color: #3448A5;
+    border-radius: 18px;
+    margin-bottom: 24px;
+}
+
+.otp-input {
+    height: 72px !important;
+    text-align: center;
+    font-size: 30px !important;
+    font-weight: 700;
+    letter-spacing: 12px;
+    padding-left: 24px !important;
+    color: #3448A5;
+    background-color: #F7F8FC;
+    font-variant-numeric: tabular-nums;
+}
+
+    .otp-input::placeholder {
+        color: #B8BED0;
+        font-weight: 400;
+    }
+
+    .otp-input:focus {
+        background-color: #FFFFFF;
+        border-color: #3448A5;
+        box-shadow: 0 0 0 4px rgba(52, 72, 165, .10);
+    }
+
+.otp-expiration {
+    text-align: center;
+    font-size: 13px;
+    color: #757683;
+    margin-bottom: 24px;
+}
+
+.resend-section {
+    margin-top: 28px;
+    text-align: center;
+}
+
+    .resend-section p {
+        font-size: 14px;
+        color: #757683;
+        margin-bottom: 6px;
+    }
+
+.resend-button {
+    border: none;
+    background: transparent;
+    color: #3448A5;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 12px;
+}
+
+    .resend-button:hover {
+        color: #182F8D;
+        text-decoration: underline;
+    }
+
+@media (max-width: 576px) {
+    .otp-input {
+        font-size: 24px !important;
+        letter-spacing: 8px;
+        height: 64px !important;
+    }
+}
+
+/* Login Page */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-input {
+    padding-right: 52px !important;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: #757683;
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+}
+
+    .password-toggle:hover {
+        background-color: #EEF0FF;
+        color: #3448A5;
+    }
+
+    .password-toggle:focus-visible {
+        outline: 2px solid #3448A5;
+    }
+
+.login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    margin-bottom: 28px;
+    font-size: 14px;
+}
+
+    .login-options .form-check {
+        margin-bottom: 0;
+    }
+
+    .login-options .form-check-input {
+        cursor: pointer;
+        border-color: #B8BED0;
+    }
+
+        .login-options .form-check-input:checked {
+            background-color: #3448A5;
+            border-color: #3448A5;
+        }
+
+        .login-options .form-check-input:focus {
+            box-shadow: 0 0 0 3px rgba(52, 72, 165, .12);
+        }
+
+    .login-options .form-check-label {
+        color: #4B505B;
+        cursor: pointer;
+    }
+
+.forgot-password-disabled {
+    color: #757683;
+    font-size: 13px;
+}
+
+.forgot-password {
+    color: #3448A5;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+    .forgot-password:hover {
+        color: #182F8D;
+        text-decoration: underline;
+    }

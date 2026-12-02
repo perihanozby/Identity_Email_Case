@@ -1,0 +1,244 @@
+﻿
+@model Identity_Email_Case.ViewModels.VerificationViewModel
+
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Verify Email";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>Verify Email - Postiva</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/auth.css"
+          asp-append-version="true" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet" />
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <aside class="auth-brand">
+
+            <div class="brand-logo">
+                Postiva
+            </div>
+
+            <div class="brand-content">
+
+                <div class="brand-illustration">
+
+                    <svg viewBox="0 0 240 200"
+                         width="240"
+                         aria-hidden="true">
+
+                        <circle cx="120" cy="100"
+                                r="90"
+                                fill="#FFFFFF"
+                                opacity=".08" />
+
+                        <rect x="35" y="50"
+                              width="170" height="110"
+                              rx="16"
+                              fill="#EEF0FF" />
+
+                        <path d="M35 60 L120 120 L205 60"
+                              fill="none"
+                              stroke="#8EA0FD"
+                              stroke-width="4" />
+
+                        <circle cx="195" cy="45"
+                                r="30"
+                                fill="#8EA0FD" />
+
+                        <path d="M182 45 L192 55 L209 35"
+                              stroke="white"
+                              stroke-width="5"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              fill="none" />
+
+                    </svg>
+
+                </div>
+
+                <h1>
+                    A little step towards a secure account.
+                </h1>
+
+                <p>
+                    Your privacy and security matter to us.
+                </p>
+
+            </div>
+
+            <div class="brand-footer">
+                &copy; @DateTime.Now.Year Postiva.
+                All rights reserved.
+            </div>
+
+        </aside>
+
+        <main class="auth-main">
+
+            <div class="auth-form-wrapper">
+
+                <div class="auth-header">
+
+                    <div class="verification-icon">
+                        <svg width="30" height="30"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             aria-hidden="true">
+
+                            <rect x="2" y="4"
+                                  width="20" height="16"
+                                  rx="3" />
+
+                            <path d="M2 7 L12 13 L22 7" />
+
+                        </svg>
+                    </div>
+
+                    <span class="auth-eyebrow">
+                        ACCOUNT VERIFICATION
+                    </span>
+
+                    <h2>Check your email</h2>
+
+                    <p>
+                        Enter the 6-digit verification code
+                        sent to
+                        <strong>@ViewBag.Email</strong>.
+                    </p>
+
+                </div>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success"
+                         role="alert">
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                @if (TempData["WarningMessage"] != null)
+                {
+                    <div class="alert alert-warning"
+                         role="alert">
+                        @TempData["WarningMessage"]
+                    </div>
+                }
+
+                <form asp-controller="Verification"
+                      asp-action="Index"
+                      method="post">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="validation-error">
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label asp-for="Code"
+                               class="form-label">
+                        </label>
+
+                        <input asp-for="Code"
+                               class="form-control otp-input"
+                               type="text"
+                               inputmode="numeric"
+                               autocomplete="one-time-code"
+                               maxlength="6"
+                               placeholder="000000"
+                               autofocus />
+
+                        <span asp-validation-for="Code"
+                              class="validation-error">
+                        </span>
+
+                    </div>
+
+                    <p class="otp-expiration">
+                        Your verification code expires
+                        5 minutes after it is generated.
+                    </p>
+
+                    <button type="submit"
+                            class="auth-button">
+                        Verify Email
+                    </button>
+
+                </form>
+
+                <div class="resend-section">
+
+                    <p>Didn't receive the code?</p>
+
+                    <form asp-controller="Verification"
+                          asp-action="ResendCode"
+                          method="post">
+
+                        <button type="submit"
+                                class="resend-button">
+                            Resend code
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="auth-switch">
+
+                    <a asp-controller="Login"
+                       asp-action="SignIn">
+                        Back to sign in
+                    </a>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <partial name="_ValidationScriptsPartial" />
+
+    @section Scripts {
+
+     <script>
+
+        const otpInput =
+            document.getElementById("Code");
+
+        otpInput.addEventListener("input", function () {
+
+            this.value = this.value
+                .replace(/[^0-9]/g, "")
+                .slice(0, 6);
+
+        });
+
+    </script>
+    }
+
+</body>
+</html>

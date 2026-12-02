@@ -1,7 +1,8 @@
 ﻿@model Identity_Email_Case.ViewModels.RegisterViewModel
 
 @{
-    Layout = null;
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Create Account";
 }
 
 <!DOCTYPE html>
@@ -140,6 +141,13 @@
                     <div class="alert alert-success"
                          role="alert">
                         @TempData["SuccessMessage"]
+                    </div>
+                }
+                @if (TempData["WarningMessage"] != null)
+                {
+                    <div class="alert alert-warning" 
+                        role="alert">
+                        @TempData["WarningMessage"]
                     </div>
                 }
 
