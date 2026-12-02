@@ -6,10 +6,13 @@
         public string Subject { get; set; } = string.Empty;
         public string Body { get; set; } = string.Empty;
         public DateTime? SendDate { get; set; }
+
         public string SenderId { get; set; }=null!;
         public AppUser Sender { get; set; }=null!;
+
         public string? ReceiverId { get; set; } 
         public AppUser? Receiver { get; set; } 
+
         public bool IsDraft { get; set; } 
     }
 }
