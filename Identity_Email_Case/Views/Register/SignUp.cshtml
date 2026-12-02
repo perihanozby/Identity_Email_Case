@@ -1,0 +1,284 @@
+﻿@model Identity_Email_Case.ViewModels.RegisterViewModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>Create Account | Postiva</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/auth.css"
+          asp-append-version="true" />
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet" />
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <!-- Left Panel -->
+        <section class="auth-brand">
+
+            <div class="brand-logo">
+                <svg width="32" height="32"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8">
+                    <rect x="2" y="4"
+                          width="20" height="16" rx="3" />
+                    <path d="m3 6 9 7 9-7" />
+                </svg>
+
+                <span>Postiva</span>
+            </div>
+
+            <div class="brand-content">
+
+                <div class="brand-illustration">
+                    <svg viewBox="0 0 240 200"
+                         fill="none">
+
+                        <circle cx="120" cy="100"
+                                r="95" fill="white"
+                                opacity=".05" />
+
+                        <circle cx="120" cy="100"
+                                r="75" fill="white"
+                                opacity=".08" />
+
+                        <rect x="48" y="65"
+                              width="145" height="100"
+                              rx="14" fill="white"
+                              opacity=".18"
+                              transform="rotate(-10 120 110)" />
+
+                        <rect x="45" y="48"
+                              width="150" height="105"
+                              rx="14" fill="#EEF0FF" />
+
+                        <path d="M48 57 L120 111 L192 57"
+                              stroke="#6375CF"
+                              stroke-width="3"
+                              stroke-linejoin="round" />
+
+                        <path d="M48 145 L98 96
+                        M192 145 L142 96"
+                              stroke="#B1BCF4"
+                              stroke-width="2" />
+
+                        <circle cx="190" cy="48"
+                                r="23" fill="#8EA0FD" />
+
+                        <path d="M180 48 L187 55 L201 41"
+                              stroke="white"
+                              stroke-width="4"
+                              stroke-linecap="round"
+                              stroke-linejoin="round" />
+
+                    </svg>
+                </div>
+
+                <h1>
+                    Your conversations,
+                    beautifully organized.
+                </h1>
+
+                <p>
+                    A smarter, simpler way to stay
+                    connected and manage your messages.
+                </p>
+
+            </div>
+
+            <footer class="brand-footer">
+                &copy; @DateTime.Now.Year Postiva.
+                All rights reserved.
+            </footer>
+
+        </section>
+
+        <!-- Right Panel -->
+        <section class="auth-main">
+
+            <div class="auth-form-wrapper">
+
+                <header class="auth-header">
+                    <span class="auth-eyebrow">
+                        GET STARTED
+                    </span>
+
+                    <h2>Create your account</h2>
+
+                    <p>
+                        Join Postiva and simplify
+                        your communication.
+                    </p>
+                </header>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success"
+                         role="alert">
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                <form asp-controller="Register"
+                      asp-action="SignUp"
+                      method="post">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="validation-summary">
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label asp-for="Name"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="Name"
+                                   class="form-control"
+                                   placeholder="Alice"
+                                   autocomplete="given-name" />
+
+                            <span asp-validation-for="Name"
+                                  class="validation-error">
+                            </span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Surname"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="Surname"
+                                   class="form-control"
+                                   placeholder="Morgan"
+                                   autocomplete="family-name" />
+
+                            <span asp-validation-for="Surname"
+                                  class="validation-error">
+                            </span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="UserName"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="UserName"
+                                   class="form-control"
+                                   placeholder="alice.morgan"
+                                   autocomplete="username" />
+
+                            <span asp-validation-for="UserName"
+                                  class="validation-error">
+                            </span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Email"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="Email"
+                                   class="form-control"
+                                   placeholder="you@example.com"
+                                   autocomplete="email" />
+
+                            <span asp-validation-for="Email"
+                                  class="validation-error">
+                            </span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Password"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="Password"
+                                   class="form-control"
+                                   placeholder="Create a password"
+                                   autocomplete="new-password" />
+
+                            <small class="password-hint">
+                                At least 8 characters, including
+                                uppercase, lowercase, a number
+                                and a special character.
+                            </small>
+
+                            <span asp-validation-for="Password"
+                                  class="validation-error">
+                            </span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="ConfirmPassword"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="ConfirmPassword"
+                                   class="form-control"
+                                   placeholder="Confirm your password"
+                                   autocomplete="new-password" />
+
+                            <span asp-validation-for="ConfirmPassword"
+                                  class="validation-error">
+                            </span>
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit"
+                                    class="auth-button">
+                                Create Account
+                            </button>
+                        </div>
+
+                    </div>
+
+                </form>
+
+                <p class="auth-switch">
+                    Already have an account?
+
+                    <a asp-controller="Login"
+                       asp-action="SignIn">
+                        Sign in
+                    </a>
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js">
+    </script>
+
+    <partial name="_ValidationScriptsPartial" />
+
+</body>
+</html>

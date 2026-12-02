@@ -2,6 +2,9 @@ using Identity_Email_Case.Context;
 using Identity_Email_Case.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Identity_Email_Case.Options;
+using Identity_Email_Case.Services.Abstract;
+using Identity_Email_Case.Services.Concrete;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -52,7 +55,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 
+builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
 
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 var app = builder.Build();
 
