@@ -34,7 +34,7 @@ namespace Identity_Email_Case.Controllers
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Inbox", "Mailbox");
             }
 
             return View(new LoginViewModel());
@@ -145,7 +145,7 @@ namespace Identity_Email_Case.Controllers
                 HttpContext.Session.Remove(
                     "PendingVerificationUserId");
 
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Inbox", "Mailbox");
             }
 
             if (result.IsLockedOut)

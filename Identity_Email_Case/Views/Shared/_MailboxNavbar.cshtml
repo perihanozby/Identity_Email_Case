@@ -1,0 +1,101 @@
+﻿
+<header class="mailbox-navbar">
+
+    <div class="navbar-left">
+
+        <button type="button"
+                id="sidebarToggle"
+                class="icon-button mobile-menu-button"
+                aria-label="Toggle navigation"
+                aria-controls="mailboxSidebar"
+                aria-expanded="false">
+
+            <span class="material-symbols-outlined">
+                menu
+            </span>
+
+        </button>
+
+        <nav class="navbar-navigation">
+
+            <a asp-controller="Mailbox"
+               asp-action="Inbox"
+               class="navbar-link active">
+
+                All Mail
+
+            </a>
+
+            <span class="navbar-link pending-link">
+                Analytics
+            </span>
+
+        </nav>
+
+    </div>
+
+    <div class="navbar-right">
+
+        <div class="navbar-search">
+
+            <span class="material-symbols-outlined">
+                search
+            </span>
+
+            <input type="search"
+                   placeholder="Search messages..."
+                   aria-label="Search messages"
+                   disabled />
+
+        </div>
+
+        <div class="dropdown">
+
+            <button type="button"
+                    class="navbar-avatar"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    aria-label="Account menu">
+
+                <span class="material-symbols-outlined">
+                    person
+                </span>
+
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end">
+
+                <li>
+                    <span class="dropdown-item-text">
+                        @User.Identity?.Name
+                    </span>
+                </li>
+
+                <li>
+                    <hr class="dropdown-divider" />
+                </li>
+
+                <li>
+
+                    <form asp-controller="Login"
+                          asp-action="Logout"
+                          method="post">
+
+                        <button type="submit"
+                                class="dropdown-item text-danger">
+
+                            Sign Out
+
+                        </button>
+
+                    </form>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</header>

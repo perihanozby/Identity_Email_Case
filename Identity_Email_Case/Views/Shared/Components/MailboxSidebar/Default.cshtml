@@ -1,0 +1,222 @@
+﻿
+@model Identity_Email_Case.ViewModels.MailboxSidebarViewModel
+
+@{
+    var currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString();
+
+    var currentAction =
+        ViewContext.RouteData.Values["action"]?.ToString();
+
+    var isMailbox = currentController == "Mailbox";
+
+    var isInbox = isMailbox && currentAction == "Inbox";
+
+    var isSent = isMailbox && currentAction == "Sent";
+}
+
+<aside class="mailbox-sidebar" id="mailboxSidebar">
+
+    <div class="sidebar-brand">
+
+        <div class="brand-symbol">
+
+            <span class="material-symbols-outlined">
+                mail
+            </span>
+
+        </div>
+
+        <div>
+
+            <div class="sidebar-brand-name">
+                Postiva
+            </div>
+
+            <div class="sidebar-brand-caption">
+                Your inbox. Simplified.
+            </div>
+
+        </div>
+
+    </div>
+
+    <a asp-controller="Mailbox"
+       asp-action="Compose"
+       class="compose-button">
+
+        <span class="material-symbols-outlined">
+            add
+        </span>
+
+        Compose
+
+    </a>
+
+    <nav class="sidebar-navigation">
+
+        <a asp-controller="Mailbox"
+           asp-action="Inbox"
+           class="sidebar-link @(isInbox ? "active" : "")"
+           aria-current="@(isInbox ? "page" : null)">
+
+            <span class="material-symbols-outlined">
+                inbox
+            </span>
+
+            <span>Inbox</span>
+
+            <span class="sidebar-count">
+                @Model.UnreadCount
+            </span>
+
+        </a>
+
+        <span class="sidebar-link pending-link">
+
+            <span class="material-symbols-outlined">
+                star
+            </span>
+
+            <span>Starred</span>
+
+            <span class="sidebar-count">
+                @Model.StarredCount
+            </span>
+
+        </span>
+
+        <a asp-controller="Mailbox"
+           asp-action="Sent"
+           class="sidebar-link @(isSent ? "active" : "")"
+           aria-current="@(isSent ? "page" : null)">
+
+            <span class="material-symbols-outlined">
+                send
+            </span>
+
+            <span>Sent</span>
+
+            <span class="sidebar-count">
+                @Model.SentCount
+            </span>
+
+        </a>
+
+        <span class="sidebar-link pending-link">
+
+            <span class="material-symbols-outlined">
+                draft
+            </span>
+
+            <span>Drafts</span>
+
+            <span class="sidebar-count">
+                @Model.DraftCount
+            </span>
+
+        </span>
+
+        <span class="sidebar-link pending-link">
+
+            <span class="material-symbols-outlined">
+                delete
+            </span>
+
+            <span>Trash</span>
+
+            <span class="sidebar-count">
+                @Model.TrashCount
+            </span>
+
+        </span>
+
+    </nav>
+
+    <div class="sidebar-section-title">
+        LABELS
+    </div>
+
+    <nav class="sidebar-navigation category-navigation">
+
+        @foreach (var category in Model.Categories)
+        {
+            <span class="sidebar-link pending-link">
+
+                <span class="category-dot"
+                      style="background-color: @category.Color">
+                </span>
+
+                <span>
+                    @category.CategoryName
+                </span>
+
+                <span class="sidebar-count">
+                    @category.MessageCount
+                </span>
+
+            </span>
+        }
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <span class="sidebar-link pending-link">
+
+            <span class="material-symbols-outlined">
+                settings
+            </span>
+
+            Settings
+
+        </span>
+
+        <div class="sidebar-profile">
+
+            <div class="profile-avatar">
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl"
+                         alt="Profile photo" />
+                }
+                else
+                {
+                    <span class="material-symbols-outlined">
+                        person
+                    </span>
+                }
+
+            </div>
+
+            <div class="profile-information">
+
+                <strong>@Model.FullName</strong>
+
+                <small>@Model.Email</small>
+
+            </div>
+
+        </div>
+
+        <form asp-controller="Login"
+              asp-action="Logout"
+              method="post">
+
+            <button type="submit"
+                    class="sidebar-link logout-button">
+
+                <span class="material-symbols-outlined">
+                    logout
+                </span>
+
+                Sign Out
+
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>

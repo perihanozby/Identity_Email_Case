@@ -1,0 +1,302 @@
+﻿
+using Identity_Email_Case.Context;
+using Identity_Email_Case.Entities;
+using Identity_Email_Case.Enums;
+using Identity_Email_Case.Services.Abstract;
+using Identity_Email_Case.ViewModels;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace Identity_Email_Case.Services.Concrete
+{
+    public class MessageService : IMessageService
+    {
+        private readonly EmailContext _context;
+
+        private readonly UserManager<AppUser> _userManager;
+
+        private readonly ILogger<MessageService> _logger;
+
+        public MessageService(
+            EmailContext context,
+            UserManager<AppUser> userManager,
+            ILogger<MessageService> logger)
+        {
+            _context = context;
+            _userManager = userManager;
+            _logger = logger;
+        }
+
+        public async Task<MessageSendResult> SendMessageAsync(string senderId,ComposeMessageViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(model.ReceiverEmail) ||
+                string.IsNullOrWhiteSpace(model.Subject) ||
+                string.IsNullOrWhiteSpace(model.Body) ||
+                model.ReceiverEmail.Length > 256 ||
+                model.Subject.Length > 200 ||
+                model.Body.Length > 20000)
+            {
+                return MessageSendResult.InvalidMessage;
+            }
+
+            try
+            {
+                var sender = await _userManager
+                    .FindByIdAsync(senderId);
+
+                if (sender == null || !sender.EmailConfirmed)
+                {
+                    return MessageSendResult.SenderNotFound;
+                }
+
+                var receiver = await _userManager
+                    .FindByEmailAsync(model.ReceiverEmail.Trim());
+
+                if (receiver == null)
+                {
+                    return MessageSendResult.ReceiverNotFound;
+                }
+
+                if (receiver.Id == senderId)
+                {
+                    return MessageSendResult.CannotSendToSelf;
+                }
+
+                if (!receiver.EmailConfirmed)
+                {
+                    return MessageSendResult.ReceiverNotVerified;
+                }
+
+                var message = new Message
+                {
+                    SenderId = senderId,
+
+                    ReceiverId = receiver.Id,
+
+                    Subject = model.Subject.Trim(),
+
+                    Body = model.Body.Trim(),
+
+                    SendDate = DateTime.UtcNow,
+
+                    IsDraft = false
+                };
+
+                var senderState = new MessageUserState
+                {
+                    Message = message,
+
+                    UserId = senderId,
+
+                    IsRead = true,
+
+                    IsStarred = false,
+
+                    IsDeleted = false,
+
+                    IsPermanentlyDeleted = false
+                };
+
+                var receiverState = new MessageUserState
+                {
+                    Message = message,
+
+                    UserId = receiver.Id,
+
+                    IsRead = false,
+
+                    IsStarred = false,
+
+                    IsDeleted = false,
+
+                    IsPermanentlyDeleted = false
+                };
+
+                _context.Messages.Add(message);
+
+                _context.MessageUserStates.AddRange(
+                    senderState,
+                    receiverState);
+
+                await _context.SaveChangesAsync();
+
+                return MessageSendResult.Success;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Message could not be sent.");
+
+                return MessageSendResult.Failed;
+            }
+        }
+
+
+        public async Task<MailboxListViewModel> GetInboxAsync( string userId, string? searchTerm, string? filter)
+        {
+            var query = _context.MessageUserStates
+                .AsNoTracking()
+                .Where(x =>
+                    x.UserId == userId &&
+                    x.Message.ReceiverId == userId &&
+                    !x.Message.IsDraft &&
+                    !x.IsDeleted &&
+                    !x.IsPermanentlyDeleted);
+
+            return await BuildMailboxListAsync(
+                query,
+                "Inbox",
+                searchTerm,
+                filter);
+        }
+
+
+        public async Task<MailboxListViewModel> GetSentMessagesAsync(string userId,string? searchTerm,string? filter)
+        {
+            var query = _context.MessageUserStates
+                .AsNoTracking()
+                .Where(x =>
+                    x.UserId == userId &&
+                    x.Message.SenderId == userId &&
+                    !x.Message.IsDraft &&
+                    !x.IsDeleted &&
+                    !x.IsPermanentlyDeleted);
+
+            return await BuildMailboxListAsync(
+                query,
+                "Sent",
+                searchTerm,
+                filter);
+        }
+
+
+        private async Task<MailboxListViewModel> BuildMailboxListAsync(IQueryable<MessageUserState> query,string folderName,string? searchTerm,string? filter)
+        {
+            searchTerm = searchTerm?.Trim() ?? string.Empty;
+
+            if (searchTerm.Length > 200)
+            {
+                searchTerm = searchTerm.Substring(0, 200);
+            }
+
+            filter = filter?.Trim().ToLowerInvariant();
+
+            filter = filter switch
+            {
+                "unread" when folderName == "Inbox" => "unread",
+                "starred" => "starred",
+                _ => "all"
+            };
+
+            // Search
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(x =>
+                    x.Message.Subject.Contains(searchTerm) ||
+
+                    x.Message.Body.Contains(searchTerm) ||
+
+                    (x.Message.Sender.Name + " " +
+                     x.Message.Sender.Surname).Contains(searchTerm) ||
+
+                    (x.Message.Sender.Email ?? "")
+                        .Contains(searchTerm) ||
+
+                    (x.Message.Receiver != null &&
+                        (
+                            (x.Message.Receiver.Name + " " +
+                             x.Message.Receiver.Surname)
+                                .Contains(searchTerm) ||
+
+                            (x.Message.Receiver.Email ?? "")
+                                .Contains(searchTerm)
+                        )
+                    ));
+            }
+
+            // Filters
+
+            switch (filter)
+            {
+                case "unread":
+
+                    query = query.Where(x => !x.IsRead);
+
+                    break;
+
+                case "starred":
+
+                    query = query.Where(x => x.IsStarred);
+
+                    break;
+            }
+
+            // Sorting and Projection
+
+            var messages = await query
+                .OrderByDescending(x => x.Message.SendDate)
+                .ThenByDescending(x => x.MessageId)
+                .Select(x => new MessageListItemViewModel
+                {
+                    MessageId = x.MessageId,
+
+                    SenderName =
+                        x.Message.Sender.Name + " " +
+                        x.Message.Sender.Surname,
+
+                    SenderEmail =
+                        x.Message.Sender.Email ?? string.Empty,
+
+                    SenderImageUrl =
+                        x.Message.Sender.ImageUrl,
+
+                    ReceiverName =
+                        x.Message.Receiver != null
+                            ? x.Message.Receiver.Name + " " +
+                              x.Message.Receiver.Surname
+                            : string.Empty,
+
+                    ReceiverEmail =
+                        x.Message.Receiver != null
+                            ? x.Message.Receiver.Email ?? string.Empty
+                            : string.Empty,
+
+                    ReceiverImageUrl =
+                        x.Message.Receiver != null
+                            ? x.Message.Receiver.ImageUrl
+                            : null,
+
+                    Subject = x.Message.Subject,
+
+                    Preview = x.Message.Body.Length > 100
+                        ? x.Message.Body.Substring(0, 100) + "..."
+                        : x.Message.Body,
+
+                    SendDate = x.Message.SendDate,
+
+                    IsRead = x.IsRead,
+
+                    IsStarred = x.IsStarred
+                })
+                .ToListAsync();
+
+            return new MailboxListViewModel
+            {
+                FolderName = folderName,
+
+                SearchTerm = searchTerm,
+
+                Filter = filter,
+
+                TotalCount = messages.Count,
+
+                Messages = messages
+            };
+        }
+
+
+
+    }
+}

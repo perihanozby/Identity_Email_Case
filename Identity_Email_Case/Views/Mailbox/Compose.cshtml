@@ -1,0 +1,228 @@
+﻿
+@model Identity_Email_Case.ViewModels.ComposeMessageViewModel
+
+@{
+    Layout = "~/Views/Shared/_MailboxLayout.cshtml";
+    ViewData["Title"] = "Compose";
+}
+
+<div class="compose-page">
+
+    <div class="compose-page-heading">
+
+        <div>
+            <h1>Compose</h1>
+            <p>Create and send a new message.</p>
+        </div>
+
+        <a asp-controller="Mailbox"
+           asp-action="Inbox"
+           class="back-to-inbox">
+
+            <span class="material-symbols-outlined">
+                arrow_back
+            </span>
+
+            Back to Inbox
+
+        </a>
+
+    </div>
+
+    <div class="compose-card">
+
+        <div class="compose-card-header">
+
+            <span class="material-symbols-outlined">
+                edit_square
+            </span>
+
+            <h2>New Message</h2>
+
+            <a asp-controller="Mailbox"
+               asp-action="Inbox"
+               class="compose-close"
+               aria-label="Close compose">
+
+                <span class="material-symbols-outlined">
+                    close
+                </span>
+
+            </a>
+
+        </div>
+
+        <form asp-controller="Mailbox"
+              asp-action="Compose"
+              method="post"
+              id="composeForm">
+
+            <div class="compose-card-body">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="compose-validation">
+                </div>
+
+                <div class="compose-field">
+
+                    <label asp-for="ReceiverEmail"></label>
+
+                    <div class="compose-field-content">
+
+                        <input asp-for="ReceiverEmail"
+                               type="email"
+                               placeholder="Enter recipient's email address"
+                               autocomplete="off"
+                               maxlength="256" />
+
+                        <span asp-validation-for="ReceiverEmail"
+                              class="compose-validation">
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="compose-field">
+
+                    <label asp-for="Subject"></label>
+
+                    <div class="compose-field-content">
+
+                        <input asp-for="Subject"
+                               placeholder="Enter message subject"
+                               maxlength="200" />
+
+                        <span asp-validation-for="Subject"
+                              class="compose-validation">
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="compose-editor">
+
+                    <label asp-for="Body"
+                           class="visually-hidden">
+                    </label>
+
+                    <textarea asp-for="Body"
+                              placeholder="Write your message here..."
+                              maxlength="20000"
+                              rows="12">
+                    </textarea>
+
+                    <span asp-validation-for="Body"
+                          class="compose-validation">
+                    </span>
+
+                    <div class="compose-character-count">
+                        <span id="characterCount">0</span>
+                        / 20000 characters
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="compose-card-footer">
+
+                <button type="submit"
+                        class="send-message-button"
+                        id="sendButton">
+
+                    <span class="material-symbols-outlined">
+                        send
+                    </span>
+
+                    <span>Send Message</span>
+
+                </button>
+
+                <button type="button"
+                        class="save-draft-button"
+                        disabled>
+
+                    Save Draft
+
+                </button>
+
+                <a asp-controller="Mailbox"
+                   asp-action="Inbox"
+                   class="discard-button"
+                   title="Discard message"
+                   aria-label="Discard message">
+
+                    <span class="material-symbols-outlined">
+                        delete
+                    </span>
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="compose-information">
+
+        <span class="material-symbols-outlined">
+            info
+        </span>
+
+        Messages can only be sent to verified Postiva users.
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        const bodyInput = document.getElementById("Body");
+
+        const characterCount =
+            document.getElementById("characterCount");
+
+        const composeForm =
+            document.getElementById("composeForm");
+
+        const sendButton =
+            document.getElementById("sendButton");
+
+        function updateCharacterCount() {
+
+            characterCount.textContent =
+                bodyInput.value.length;
+
+        }
+
+        bodyInput.addEventListener(
+            "input",
+            updateCharacterCount
+        );
+
+        updateCharacterCount();
+
+        composeForm.addEventListener("submit", function (event) {
+
+            if (event.defaultPrevented ||
+                !$(composeForm).valid()) {
+                return;
+            }
+
+            sendButton.disabled = true;
+
+            sendButton.querySelector("span:last-child")
+                .textContent = "Sending...";
+
+        });
+
+    </script>
+
+}

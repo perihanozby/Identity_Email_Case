@@ -1,0 +1,248 @@
+﻿
+@model Identity_Email_Case.ViewModels.MailboxListViewModel
+
+@{
+    var isInbox = Model.FolderName == "Inbox";
+
+    var actionName = isInbox ? "Inbox" : "Sent";
+}
+
+<div class="postiva-message-panel">
+
+    <div class="postiva-list-header">
+
+        <div class="postiva-list-heading">
+
+            <h2>@Model.FolderName</h2>
+
+            <a asp-controller="Mailbox"
+               asp-action="@actionName"
+               asp-route-searchTerm="@Model.SearchTerm"
+               asp-route-filter="@Model.Filter"
+               class="postiva-refresh"
+               title="Refresh">
+
+                <span class="material-symbols-outlined">
+                    refresh
+                </span>
+
+            </a>
+
+        </div>
+
+        <form asp-controller="Mailbox"
+              asp-action="@actionName"
+              method="get"
+              class="postiva-search-form">
+
+            <span class="material-symbols-outlined">
+                search
+            </span>
+
+            <input type="search"
+                   name="searchTerm"
+                   value="@Model.SearchTerm"
+                   placeholder="Search emails..."
+                   maxlength="200"
+                   aria-label="Search emails" />
+
+            <input type="hidden"
+                   name="filter"
+                   value="@Model.Filter" />
+
+            <button type="submit"
+                    class="postiva-search-submit"
+                    aria-label="Search">
+
+                <span class="material-symbols-outlined">
+                    arrow_forward
+                </span>
+
+            </button>
+
+        </form>
+
+        <div class="postiva-filter-list">
+
+            <a asp-controller="Mailbox"
+               asp-action="@actionName"
+               asp-route-searchTerm="@Model.SearchTerm"
+               asp-route-filter="all"
+               class="postiva-filter @(Model.Filter == "all" ? "active" : "")">
+
+                All Mail
+
+            </a>
+
+            @if (isInbox)
+            {
+                <a asp-controller="Mailbox"
+                   asp-action="@actionName"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   asp-route-filter="unread"
+                   class="postiva-filter @(Model.Filter == "unread" ? "active" : "")">
+
+                    Unread
+
+                </a>
+            }
+
+            <a asp-controller="Mailbox"
+               asp-action="@actionName"
+               asp-route-searchTerm="@Model.SearchTerm"
+               asp-route-filter="starred"
+               class="postiva-filter @(Model.Filter == "starred" ? "active" : "")">
+
+                Starred
+
+            </a>
+
+        </div>
+
+        <div class="postiva-result-count">
+
+            @Model.TotalCount
+            @(Model.TotalCount == 1 ? "message" : "messages")
+
+        </div>
+
+    </div>
+
+    <div class="postiva-message-list">
+
+        @if (!Model.Messages.Any())
+        {
+            <div class="postiva-empty-list">
+
+                <div class="postiva-empty-icon">
+
+                    <span class="material-symbols-outlined">
+                        @(isInbox ? "inbox" : "send")
+                    </span>
+
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.SearchTerm)
+                     || Model.Filter != "all")
+                {
+                    <h3>No messages found</h3>
+
+                    <p>Try a different search or filter.</p>
+
+                    <a asp-controller="Mailbox"
+                       asp-action="@actionName"
+                       class="postiva-clear-filter">
+
+                        Clear filters
+
+                    </a>
+                }
+                else
+                {
+                    <h3>
+                        @(isInbox
+                            ? "Your inbox is empty"
+                            : "No sent messages")
+                    </h3>
+
+                    <p>
+                        @(isInbox
+                            ? "New messages will appear here."
+                            : "Messages you send will appear here.")
+                    </p>
+                }
+
+            </div>
+        }
+        else
+        {
+            @foreach (var message in Model.Messages)
+            {
+                var displayName = isInbox
+                    ? message.SenderName
+                    : message.ReceiverName;
+
+                var displayEmail = isInbox
+                    ? message.SenderEmail
+                    : message.ReceiverEmail;
+
+                var avatarInitial =
+                    string.IsNullOrWhiteSpace(displayName)
+                        ? "?"
+                        : displayName.Substring(0, 1).ToUpperInvariant();
+
+                <article class="postiva-message-item @(!message.IsRead ? "unread" : "")">
+
+                    <div class="postiva-message-avatar">
+
+                        @avatarInitial
+
+                    </div>
+
+                    <div class="postiva-message-content">
+
+                        <div class="postiva-message-top">
+
+                            <span class="postiva-message-name"
+                                  title="@displayEmail">
+
+                                @if (!isInbox)
+                                {
+                                    <span>To: </span>
+                                }
+
+                                @displayName
+
+                            </span>
+
+                            @if (message.SendDate.HasValue)
+                            {
+                                <time class="postiva-message-date"
+                                      datetime="@DateTime.SpecifyKind(message.SendDate.Value, DateTimeKind.Utc).ToString("O")">
+
+                                    @message.SendDate.Value.ToString("dd MMM HH:mm")
+
+                                </time>
+                            }
+
+                        </div>
+
+                        <div class="postiva-message-subject">
+
+                            @message.Subject
+
+                        </div>
+
+                        <div class="postiva-message-preview">
+
+                            @message.Preview
+
+                        </div>
+
+                        <div class="postiva-message-bottom">
+
+                            @if (!message.IsRead)
+                            {
+                                <span class="postiva-unread-dot"
+                                      title="Unread message">
+                                </span>
+                            }
+
+                            <span class="material-symbols-outlined postiva-message-star @(message.IsStarred ? "starred" : "")"
+                                  title="@(message.IsStarred ? "Starred" : "Not starred")">
+
+                                star
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </article>
+            }
+        }
+
+    </div>
+
+</div>

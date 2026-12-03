@@ -1,0 +1,23 @@
+﻿
+using Identity_Email_Case.Enums;
+using Identity_Email_Case.ViewModels;
+
+namespace Identity_Email_Case.Services.Abstract
+{
+    public interface IMessageService
+    {
+        Task<MessageSendResult> SendMessageAsync(
+            string senderId,
+            ComposeMessageViewModel model);
+
+        Task<MailboxListViewModel> GetInboxAsync(
+            string userId,
+            string? searchTerm,
+            string? filter);
+
+        Task<MailboxListViewModel> GetSentMessagesAsync(
+            string userId,
+            string? searchTerm,
+            string? filter);
+    }
+}
