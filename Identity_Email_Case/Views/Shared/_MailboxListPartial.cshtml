@@ -171,75 +171,103 @@
                         ? "?"
                         : displayName.Substring(0, 1).ToUpperInvariant();
 
-                <article class="postiva-message-item @(!message.IsRead ? "unread" : "")">
+               
+<form asp-controller="Mailbox"
+      asp-action="OpenMessage"
+      method="post"
+      class="postiva-message-form">
 
-                    <div class="postiva-message-avatar">
+    <input type="hidden"
+           name="messageId"
+           value="@message.MessageId" />
 
-                        @avatarInitial
+    <input type="hidden"
+           name="folder"
+           value="@Model.FolderName" />
 
-                    </div>
+    <input type="hidden"
+           name="searchTerm"
+           value="@Model.SearchTerm" />
 
-                    <div class="postiva-message-content">
+    <input type="hidden"
+           name="filter"
+           value="@Model.Filter" />
 
-                        <div class="postiva-message-top">
+    <button type="submit"
+            class="postiva-message-item
+            @(!message.IsRead ? "unread" : "")
+            @(Model.SelectedMessageId == message.MessageId ? "selected" : "")"
+            aria-label="Open message: @message.Subject">
 
-                            <span class="postiva-message-name"
-                                  title="@displayEmail">
+        <span class="postiva-message-avatar">
 
-                                @if (!isInbox)
-                                {
-                                    <span>To: </span>
-                                }
+            @avatarInitial
 
-                                @displayName
+        </span>
 
-                            </span>
+        <span class="postiva-message-content">
 
-                            @if (message.SendDate.HasValue)
-                            {
-                                <time class="postiva-message-date"
-                                      datetime="@DateTime.SpecifyKind(message.SendDate.Value, DateTimeKind.Utc).ToString("O")">
+            <span class="postiva-message-top">
 
-                                    @message.SendDate.Value.ToString("dd MMM HH:mm")
+                <span class="postiva-message-name"
+                      title="@displayEmail">
 
-                                </time>
-                            }
+                    @if (!isInbox)
+                    {
+                        <span>To: </span>
+                    }
 
-                        </div>
+                    @displayName
 
-                        <div class="postiva-message-subject">
+                </span>
 
-                            @message.Subject
+                @if (message.SendDate.HasValue)
+                {
+                    <time class="postiva-message-date"
+                          datetime="@DateTime.SpecifyKind(message.SendDate.Value, DateTimeKind.Utc).ToString("O")">
 
-                        </div>
+                        @message.SendDate.Value.ToString("dd MMM HH:mm")
 
-                        <div class="postiva-message-preview">
+                    </time>
+                }
 
-                            @message.Preview
+            </span>
 
-                        </div>
+            <span class="postiva-message-subject">
 
-                        <div class="postiva-message-bottom">
+                @message.Subject
 
-                            @if (!message.IsRead)
-                            {
-                                <span class="postiva-unread-dot"
-                                      title="Unread message">
-                                </span>
-                            }
+            </span>
 
-                            <span class="material-symbols-outlined postiva-message-star @(message.IsStarred ? "starred" : "")"
-                                  title="@(message.IsStarred ? "Starred" : "Not starred")">
+            <span class="postiva-message-preview">
 
-                                star
+                @message.Preview
 
-                            </span>
+            </span>
 
-                        </div>
+            <span class="postiva-message-bottom">
 
-                    </div>
+                @if (!message.IsRead)
+                {
+                    <span class="postiva-unread-dot"
+                          title="Unread message">
+                    </span>
+                }
 
-                </article>
+                <span class="material-symbols-outlined postiva-message-star @(message.IsStarred ? "starred" : "")">
+
+                    star
+
+                </span>
+
+            </span>
+
+        </span>
+
+    </button>
+
+</form>
+
             }
         }
 

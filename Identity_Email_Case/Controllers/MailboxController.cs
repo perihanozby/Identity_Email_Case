@@ -24,11 +24,11 @@ namespace Identity_Email_Case.Controllers
             _userManager = userManager;
         }
 
-
         [HttpGet]
         public async Task<IActionResult> Inbox(
             string? searchTerm,
-            string? filter = "all")
+            string? filter = "all",
+            int? messageId = null)
         {
             var userId = _userManager.GetUserId(User);
 
@@ -41,6 +41,20 @@ namespace Identity_Email_Case.Controllers
                 userId,
                 searchTerm,
                 filter);
+
+            if (messageId.HasValue)
+            {
+                var detail = await _messageService
+                    .GetMessageDetailAsync(userId, messageId.Value);
+
+                if (detail == null || detail.IsSender)
+                {
+                    return NotFound();
+                }
+
+                model.SelectedMessageId = detail.MessageId;
+                model.SelectedMessage = detail;
+            }
 
             return View(model);
         }
@@ -136,8 +150,9 @@ namespace Identity_Email_Case.Controllers
 
         [HttpGet]
         public async Task<IActionResult> Sent(
-            string? searchTerm,
-            string? filter = "all")
+     string? searchTerm,
+     string? filter = "all",
+     int? messageId = null)
         {
             var userId = _userManager.GetUserId(User);
 
@@ -151,8 +166,125 @@ namespace Identity_Email_Case.Controllers
                 searchTerm,
                 filter);
 
+            if (messageId.HasValue)
+            {
+                var detail = await _messageService
+                    .GetMessageDetailAsync(userId, messageId.Value);
+
+                if (detail == null || !detail.IsSender)
+                {
+                    return NotFound();
+                }
+
+                model.SelectedMessageId = detail.MessageId;
+                model.SelectedMessage = detail;
+            }
+
             return View(model);
         }
+
+
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> OpenMessage(
+            int messageId,
+            string? folder,
+            string? searchTerm,
+            string? filter)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var detail = await _messageService
+                .GetMessageDetailAsync(userId, messageId);
+
+            if (detail == null)
+            {
+                return NotFound();
+            }
+
+            var actionName = detail.IsSender
+                ? nameof(Sent)
+                : nameof(Inbox);
+
+            if (!detail.IsRead)
+            {
+                var updated = await _messageService
+                    .SetReadStatusAsync(userId, messageId, true);
+
+                if (!updated)
+                {
+                    return NotFound();
+                }
+            }
+
+            return RedirectToAction(actionName, new
+            {
+                messageId,
+                searchTerm,
+                filter
+            });
+        }
+
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetReadStatus(
+            int messageId,
+            bool isRead,
+            string? searchTerm,
+            string? filter)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var detail = await _messageService
+                .GetMessageDetailAsync(userId, messageId);
+
+            if (detail == null)
+            {
+                return NotFound();
+            }
+
+            var updated = await _messageService
+                .SetReadStatusAsync(
+                    userId,
+                    messageId,
+                    isRead);
+
+            if (!updated)
+            {
+                return NotFound();
+            }
+
+            var actionName = detail.IsSender
+                ? nameof(Sent)
+                : nameof(Inbox);
+
+            TempData["SuccessMessage"] = isRead
+                ? "Message marked as read."
+                : "Message marked as unread.";
+
+            return RedirectToAction(actionName, new
+            {
+                messageId,
+                searchTerm,
+                filter
+            });
+        }
+
+
 
     }
 }

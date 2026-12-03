@@ -23,12 +23,21 @@
     </div>
 }
 
-<div class="postiva-mailbox-workspace">
+<div class="postiva-mailbox-workspace
+    @(Model.SelectedMessage != null ? "has-selection" : "")">
 
     <partial name="_MailboxListPartial"
              model="Model" />
 
-    <partial name="_MessageDetailEmptyPartial" />
+    @if (Model.SelectedMessage != null)
+    {
+        <partial name="_MessageDetailPartial"
+                 model="Model" />
+    }
+    else
+    {
+        <partial name="_MessageDetailEmptyPartial" />
+    }
 
 </div>
 

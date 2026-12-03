@@ -1160,3 +1160,260 @@ input {
         display: none;
     }
 }
+
+/* Message Detail and Selection */
+
+.postiva-message-form {
+    margin: 0;
+}
+
+button.postiva-message-item {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #E2E5EF;
+    border-left: 3px solid transparent;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+    button.postiva-message-item.unread {
+        border-left-color: #3448A5;
+    }
+
+    button.postiva-message-item.selected {
+        background: #E8ECFF;
+        border-left-color: #3448A5;
+    }
+
+    button.postiva-message-item:focus-visible {
+        outline: 2px solid #3448A5;
+        outline-offset: -2px;
+    }
+
+.postiva-message-content,
+.postiva-message-subject,
+.postiva-message-preview {
+    display: block;
+}
+
+.postiva-detail-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #FFFFFF;
+}
+
+.postiva-detail-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px;
+    border-bottom: 1px solid #E2E5EF;
+}
+
+    .postiva-detail-toolbar form {
+        margin: 0;
+    }
+
+.postiva-detail-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: none;
+    border-radius: 7px;
+    background: #F1F3F9;
+    color: #3448A5;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+    .postiva-detail-action:hover {
+        background: #E2E7FF;
+    }
+
+    .postiva-detail-action .material-symbols-outlined {
+        font-size: 19px;
+    }
+
+.postiva-toolbar-spacer {
+    flex: 1;
+}
+
+.postiva-detail-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    color: #757683;
+    text-decoration: none;
+}
+
+    .postiva-detail-close:hover {
+        background: #F1F3F9;
+        color: #3448A5;
+    }
+
+.postiva-detail-content {
+    padding: 30px;
+}
+
+.postiva-detail-subject {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+    .postiva-detail-subject h1 {
+        margin: 0;
+        font-size: 25px;
+        font-weight: 700;
+        line-height: 1.4;
+        color: #19213D;
+        overflow-wrap: anywhere;
+    }
+
+.postiva-detail-unread {
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #E2E7FF;
+    color: #3448A5;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.postiva-detail-sender {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 13px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #E2E5EF;
+}
+
+.postiva-detail-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #3448A5;
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.postiva-detail-sender-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.postiva-detail-sender-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #19213D;
+    overflow-wrap: anywhere;
+}
+
+.postiva-you-label {
+    font-size: 12px;
+    font-weight: 400;
+    color: #757683;
+}
+
+.postiva-detail-email {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #757683;
+    overflow-wrap: anywhere;
+}
+
+.postiva-detail-recipient {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #4B505B;
+    overflow-wrap: anywhere;
+}
+
+    .postiva-detail-recipient span {
+        color: #757683;
+    }
+
+.postiva-detail-date {
+    font-size: 11px;
+    padding-top: 4px;
+}
+
+.postiva-detail-body {
+    padding: 30px 0;
+    min-height: 180px;
+    color: #19213D;
+    font-size: 14px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.postiva-detail-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid #E2E5EF;
+}
+
+.postiva-detail-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 1px solid #E2E5EF;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #3448A5;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+    .postiva-detail-secondary:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+@media (max-width: 768px) {
+
+    .postiva-mailbox-workspace.has-selection
+    .postiva-message-panel {
+        display: none;
+    }
+
+    .postiva-detail-toolbar {
+        padding: 12px 16px;
+    }
+
+    .postiva-detail-content {
+        padding: 20px 16px;
+    }
+
+    .postiva-detail-subject h1 {
+        font-size: 21px;
+    }
+
+    .postiva-detail-date {
+        width: 100%;
+        padding-left: 59px;
+    }
+
+    .postiva-detail-body {
+        font-size: 13px;
+    }
+}

@@ -24,19 +24,41 @@ document.addEventListener("DOMContentLoaded", function () {
         const isToday =
             localDate.toDateString() === today.toDateString();
 
-        const options = isToday
-            ? {
+        const isFullDate =
+            element.dataset.format === "full";
+
+        let options;
+
+        if (isFullDate) {
+
+            options = {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
                 hour: "2-digit",
                 minute: "2-digit",
                 hour12: false
-            }
-            : {
+            };
+
+        } else if (isToday) {
+
+            options = {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false
+            };
+
+        } else {
+
+            options = {
                 day: "numeric",
                 month: "short",
                 ...(localDate.getFullYear() !== today.getFullYear()
                     ? { year: "numeric" }
                     : {})
             };
+
+        }
 
         element.textContent =
             new Intl.DateTimeFormat("en-GB", options)

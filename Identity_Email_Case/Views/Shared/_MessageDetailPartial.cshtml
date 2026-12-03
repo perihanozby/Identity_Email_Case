@@ -1,0 +1,180 @@
+﻿
+@model Identity_Email_Case.ViewModels.MailboxListViewModel
+
+@{
+    var message = Model.SelectedMessage!;
+
+    var actionName = Model.FolderName == "Sent"
+        ? "Sent"
+        : "Inbox";
+
+    var senderInitial =
+        string.IsNullOrWhiteSpace(message.SenderName)
+            ? "?"
+            : message.SenderName.Substring(0, 1)
+                .ToUpperInvariant();
+}
+
+<section class="postiva-detail-panel">
+
+    <div class="postiva-detail-toolbar">
+
+        <form asp-controller="Mailbox"
+              asp-action="SetReadStatus"
+              method="post">
+
+            <input type="hidden"
+                   name="messageId"
+                   value="@message.MessageId" />
+
+            <input type="hidden"
+                   name="isRead"
+                   value="@((!message.IsRead).ToString().ToLowerInvariant())" />
+
+            <input type="hidden"
+                   name="searchTerm"
+                   value="@Model.SearchTerm" />
+
+            <input type="hidden"
+                   name="filter"
+                   value="@Model.Filter" />
+
+            <button type="submit"
+                    class="postiva-detail-action">
+
+                <span class="material-symbols-outlined">
+
+                    @(message.IsRead
+                        ? "mark_email_unread"
+                        : "mark_email_read")
+
+                </span>
+
+                @(message.IsRead
+                    ? "Mark as unread"
+                    : "Mark as read")
+
+            </button>
+
+        </form>
+
+        <div class="postiva-toolbar-spacer"></div>
+
+        <a asp-controller="Mailbox"
+           asp-action="@actionName"
+           asp-route-searchTerm="@Model.SearchTerm"
+           asp-route-filter="@Model.Filter"
+           class="postiva-detail-close"
+           title="Close message"
+           aria-label="Close message">
+
+            <span class="material-symbols-outlined">
+                close
+            </span>
+
+        </a>
+
+    </div>
+
+    <div class="postiva-detail-content">
+
+        <div class="postiva-detail-subject">
+
+            <h1>@message.Subject</h1>
+
+            @if (!message.IsRead)
+            {
+                <span class="postiva-detail-unread">
+                    Unread
+                </span>
+            }
+
+        </div>
+
+        <div class="postiva-detail-sender">
+
+            <div class="postiva-detail-avatar">
+
+                @senderInitial
+
+            </div>
+
+            <div class="postiva-detail-sender-info">
+
+                <div class="postiva-detail-sender-name">
+
+                    @message.SenderName
+
+                    @if (message.IsSender)
+                    {
+                        <span class="postiva-you-label">
+                            (You)
+                        </span>
+                    }
+
+                </div>
+
+                <div class="postiva-detail-email">
+
+                    @message.SenderEmail
+
+                </div>
+
+                <div class="postiva-detail-recipient">
+
+                    To: @message.ReceiverName
+
+                    <span>
+                        (@message.ReceiverEmail)
+                    </span>
+
+                </div>
+
+            </div>
+
+            @if (message.SendDate.HasValue)
+            {
+                <time class="postiva-message-date postiva-detail-date"
+                      data-format="full"
+                      datetime="@DateTime.SpecifyKind(message.SendDate.Value, DateTimeKind.Utc).ToString("O")">
+
+                    @message.SendDate.Value.ToString("dd MMM yyyy HH:mm")
+
+                </time>
+            }
+
+        </div>
+
+        <div class="postiva-detail-body">@message.Body</div>
+
+        <div class="postiva-detail-footer">
+
+            <button type="button"
+                    class="postiva-detail-secondary"
+                    disabled>
+
+                <span class="material-symbols-outlined">
+                    reply
+                </span>
+
+                Reply
+
+            </button>
+
+            <button type="button"
+                    class="postiva-detail-secondary"
+                    disabled>
+
+                <span class="material-symbols-outlined">
+                    forward
+                </span>
+
+                Forward
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
