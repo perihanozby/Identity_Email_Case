@@ -1,5 +1,4 @@
-﻿
-namespace Identity_Email_Case.ViewModels
+﻿namespace Identity_Email_Case.ViewModels
 {
     public class MailboxListViewModel
     {
@@ -15,5 +14,10 @@ namespace Identity_Email_Case.ViewModels
 
         public List<MessageListItemViewModel> Messages
         { get; set; } = new();
+
+        public int? SelectedMessageId { get; set; }
+
+        public MessageDetailViewModel? SelectedMessage
+        { get; set; }
     }
 }

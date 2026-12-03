@@ -1,5 +1,4 @@
-﻿
-using Identity_Email_Case.Enums;
+﻿using Identity_Email_Case.Enums;
 using Identity_Email_Case.ViewModels;
 
 namespace Identity_Email_Case.Services.Abstract
@@ -19,5 +18,14 @@ namespace Identity_Email_Case.Services.Abstract
             string userId,
             string? searchTerm,
             string? filter);
+
+        Task<MessageDetailViewModel?> GetMessageDetailAsync(
+            string userId,
+            int messageId);
+
+        Task<bool> SetReadStatusAsync(
+            string userId,
+            int messageId,
+            bool isRead);
     }
 }

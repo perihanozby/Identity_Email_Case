@@ -298,5 +298,90 @@ namespace Identity_Email_Case.Services.Concrete
 
 
 
+        public async Task<MessageDetailViewModel?> GetMessageDetailAsync(
+            string userId,
+            int messageId)
+        {
+            return await _context.MessageUserStates
+                .AsNoTracking()
+                .Where(x =>
+                    x.UserId == userId &&
+                    x.MessageId == messageId &&
+                    !x.IsDeleted &&
+                    !x.IsPermanentlyDeleted &&
+                    !x.Message.IsDraft &&
+                    (
+                        x.Message.SenderId == userId ||
+                        x.Message.ReceiverId == userId
+                    ))
+                .Select(x => new MessageDetailViewModel
+                {
+                    MessageId = x.MessageId,
+
+                    SenderName =
+                        x.Message.Sender.Name + " " +
+                        x.Message.Sender.Surname,
+
+                    SenderEmail =
+                        x.Message.Sender.Email ?? string.Empty,
+
+                    SenderImageUrl =
+                        x.Message.Sender.ImageUrl,
+
+                    ReceiverName =
+                        x.Message.Receiver != null
+                            ? x.Message.Receiver.Name + " " +
+                              x.Message.Receiver.Surname
+                            : string.Empty,
+
+                    ReceiverEmail =
+                        x.Message.Receiver != null
+                            ? x.Message.Receiver.Email ?? string.Empty
+                            : string.Empty,
+
+                    ReceiverImageUrl =
+                        x.Message.Receiver != null
+                            ? x.Message.Receiver.ImageUrl
+                            : null,
+
+                    Subject = x.Message.Subject,
+
+                    Body = x.Message.Body,
+
+                    SendDate = x.Message.SendDate,
+
+                    IsRead = x.IsRead,
+
+                    IsStarred = x.IsStarred,
+
+                    IsSender = x.Message.SenderId == userId
+                })
+                .FirstOrDefaultAsync();
+        }
+
+
+
+        public async Task<bool> SetReadStatusAsync(
+            string userId,
+            int messageId,
+            bool isRead)
+        {
+            var affectedRows = await _context.MessageUserStates
+                .Where(x =>
+                    x.UserId == userId &&
+                    x.MessageId == messageId &&
+                    !x.IsDeleted &&
+                    !x.IsPermanentlyDeleted &&
+                    !x.Message.IsDraft &&
+                    (
+                        x.Message.SenderId == userId ||
+                        x.Message.ReceiverId == userId
+                    ))
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(x => x.IsRead, isRead));
+
+            return affectedRows > 0;
+        }
+
     }
 }
