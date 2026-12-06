@@ -1,4 +1,16 @@
-﻿<header class="mailbox-navbar">
+﻿@{
+    var currentController =
+        ViewContext.RouteData.Values["controller"]
+            ?.ToString();
+
+    var isMailbox =
+        currentController == "Mailbox";
+
+    var isAnalytics =
+        currentController == "Analytics";
+}
+
+<header class="mailbox-navbar">
 
     <div class="navbar-left">
 
@@ -19,15 +31,21 @@
 
             <a asp-controller="Mailbox"
                asp-action="Inbox"
-               class="navbar-link active">
+               class="navbar-link @(isMailbox ? "active" : "")"
+               aria-current="@(isMailbox ? "page" : null)">
 
                 All Mail
 
             </a>
 
-            <span class="navbar-link pending-link">
+            <a asp-controller="Analytics"
+               asp-action="Index"
+               class="navbar-link @(isAnalytics ? "active" : "")"
+               aria-current="@(isAnalytics ? "page" : null)">
+
                 Analytics
-            </span>
+
+            </a>
 
         </nav>
 

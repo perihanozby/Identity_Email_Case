@@ -1,0 +1,587 @@
+﻿@model Identity_Email_Case.ViewModels.Analytics.AnalyticsDashboardViewModel
+
+@using System.Text.Json
+@using System.Globalization
+
+@{
+    Layout = "~/Views/Shared/_MailboxLayout.cshtml";
+
+    ViewData["Title"] = "Analytics";
+
+    var summary = Model.Summary;
+
+    var culture = CultureInfo.InvariantCulture;
+
+    var chartData = new
+    {
+        labels = Model.DailyActivity
+            .Select(x => x.Date.ToString("dd MMM", culture)),
+
+        received = Model.DailyActivity
+            .Select(x => x.ReceivedCount),
+
+        sent = Model.DailyActivity
+            .Select(x => x.SentCount),
+
+        read = summary.ReadCount,
+
+        unread = summary.UnreadCount
+    };
+
+    var statistics = new[]
+    {
+        new
+        {
+            Title = "Received Messages",
+            Value = summary.ReceivedCount,
+            Icon = "inbox",
+            Color = "indigo",
+            Action = "Inbox",
+            Filter = "all",
+            Description = "All active incoming messages"
+        },
+        new
+        {
+            Title = "Sent Messages",
+            Value = summary.SentCount,
+            Icon = "send",
+            Color = "blue",
+            Action = "Sent",
+            Filter = "all",
+            Description = "All active outgoing messages"
+        },
+        new
+        {
+            Title = "Unread Messages",
+            Value = summary.UnreadCount,
+            Icon = "mark_email_unread",
+            Color = "purple",
+            Action = "Inbox",
+            Filter = "unread",
+            Description = "Messages awaiting your attention"
+        },
+        new
+        {
+            Title = "Starred Messages",
+            Value = summary.StarredCount,
+            Icon = "star",
+            Color = "amber",
+            Action = "Starred",
+            Filter = "all",
+            Description = "Your important conversations"
+        },
+        new
+        {
+            Title = "Saved Drafts",
+            Value = summary.DraftCount,
+            Icon = "draft",
+            Color = "green",
+            Action = "Drafts",
+            Filter = "all",
+            Description = "Unfinished messages"
+        },
+        new
+        {
+            Title = "Trash",
+            Value = summary.TrashCount,
+            Icon = "delete",
+            Color = "red",
+            Action = "Trash",
+            Filter = "all",
+            Description = "Recoverable deleted messages"
+        }
+    };
+}
+
+@section Styles {
+
+    <link rel="stylesheet"
+          href="~/css/analytics.css"
+          asp-append-version="true" />
+
+}
+
+<div class="analytics-page">
+
+    <!-- Page Header -->
+
+    <header class="analytics-page-header">
+
+        <div>
+
+            <span class="analytics-eyebrow">
+                INSIGHTS
+            </span>
+
+            <h1>Mailbox Analytics</h1>
+
+            <p>
+                Monitor your messaging activity
+                and productivity.
+            </p>
+
+        </div>
+
+        <div class="analytics-header-actions">
+
+            <div class="analytics-period">
+
+                <span class="material-symbols-outlined">
+                    calendar_month
+                </span>
+
+                <div>
+
+                    <strong>Last 7 days</strong>
+
+                    <small>
+                        @Model.PeriodStart.ToString("dd MMM", culture)
+                        -
+                        @Model.PeriodEnd.ToString("dd MMM yyyy", culture)
+                        UTC
+                    </small>
+
+                </div>
+
+            </div>
+
+            <a asp-controller="Analytics"
+               asp-action="Index"
+               class="analytics-refresh"
+               title="Refresh analytics"
+               aria-label="Refresh analytics">
+
+                <span class="material-symbols-outlined">
+                    refresh
+                </span>
+
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- Welcome Banner -->
+
+    <section class="analytics-welcome">
+
+        <div>
+
+            <span class="analytics-welcome-label">
+                YOUR MAILBOX OVERVIEW
+            </span>
+
+            <h2>Hello, @Model.FullName</h2>
+
+            <p>
+                You have @summary.TotalActiveMessages active
+                messages and @summary.UnreadCount unread
+                messages in your mailbox.
+            </p>
+
+        </div>
+
+        <div class="analytics-welcome-icon"
+             aria-hidden="true">
+
+            <span class="material-symbols-outlined">
+                monitoring
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- Summary Statistics -->
+
+    <div class="analytics-section-heading">
+
+        <h2>Overview</h2>
+
+        <span>All-time active mailbox statistics</span>
+
+    </div>
+
+    <section class="analytics-stat-grid"
+             aria-label="Mailbox statistics">
+
+        @foreach (var item in statistics)
+        {
+            <a asp-controller="Mailbox"
+               asp-action="@item.Action"
+               asp-route-filter="@item.Filter"
+               class="analytics-stat-card">
+
+                <div class="analytics-stat-top">
+
+                    <span class="analytics-stat-icon @item.Color">
+
+                        <span class="material-symbols-outlined">
+                            @item.Icon
+                        </span>
+
+                    </span>
+
+                    <span class="material-symbols-outlined analytics-stat-arrow">
+                        arrow_outward
+                    </span>
+
+                </div>
+
+                <div class="analytics-stat-label">
+                    @item.Title
+                </div>
+
+                <strong class="analytics-stat-value">
+                    @item.Value
+                </strong>
+
+                <p>@item.Description</p>
+
+            </a>
+        }
+
+    </section>
+
+
+    <!-- Message Activity -->
+
+    <section class="analytics-card analytics-activity-card">
+
+        <div class="analytics-card-header">
+
+            <div>
+
+                <h2>Message Activity</h2>
+
+                <p>
+                    Received and sent messages
+                    over the last 7 days (UTC).
+                </p>
+
+            </div>
+
+            <span class="analytics-card-tag">
+                Last 7 days
+            </span>
+
+        </div>
+
+        <div class="analytics-activity-summary">
+
+            <div>
+
+                <span class="analytics-legend-dot received"></span>
+
+                <div>
+
+                    <small>Received</small>
+
+                    <strong>
+                        @Model.PeriodReceivedCount
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div>
+
+                <span class="analytics-legend-dot sent"></span>
+
+                <div>
+
+                    <small>Sent</small>
+
+                    <strong>
+                        @Model.PeriodSentCount
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="analytics-line-chart">
+
+            <canvas id="messageActivityChart"
+                    role="img"
+                    aria-label="Seven-day message activity chart">
+
+                Message activity chart.
+
+            </canvas>
+
+        </div>
+
+        <!-- Accessible Data Table -->
+
+        <details class="analytics-data-details">
+
+            <summary>View daily activity data</summary>
+
+            <div class="table-responsive">
+
+                <table class="table analytics-data-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Date (UTC)</th>
+
+                            <th>Received</th>
+
+                            <th>Sent</th>
+
+                            <th>Total</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var day in Model.DailyActivity)
+                        {
+                            <tr>
+
+                                <td>
+                                    @day.Date.ToString("dd MMM yyyy", culture)
+                                </td>
+
+                                <td>@day.ReceivedCount</td>
+
+                                <td>@day.SentCount</td>
+
+                                <td>@day.TotalCount</td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </details>
+
+    </section>
+
+
+    <!-- Read Status and Categories -->
+
+    <div class="analytics-bottom-grid">
+
+        <!-- Read Status -->
+
+        <section class="analytics-card">
+
+            <div class="analytics-card-header">
+
+                <div>
+
+                    <h2>Read Status</h2>
+
+                    <p>Incoming message distribution</p>
+
+                </div>
+
+                <span class="material-symbols-outlined analytics-heading-icon">
+                    mark_email_read
+                </span>
+
+            </div>
+
+            <div class="analytics-doughnut-wrapper">
+
+                <canvas id="readStatusChart"
+                        role="img"
+                        aria-label="Read and unread message distribution">
+
+                    Read: @summary.ReadCount.
+                    Unread: @summary.UnreadCount.
+
+                </canvas>
+
+                <div class="analytics-doughnut-center">
+
+                    @if (summary.ReceivedCount == 0)
+                    {
+                        <strong>—</strong>
+
+                        <small>No messages</small>
+                    }
+                    else
+                    {
+                        <strong>
+                            @summary.ReadRate.ToString("0.#", culture)%
+                        </strong>
+
+                        <small>Read rate</small>
+                    }
+
+                </div>
+
+            </div>
+
+            <div class="analytics-read-legend">
+
+                <div>
+
+                    <span class="analytics-legend-dot received"></span>
+
+                    <span>Read messages</span>
+
+                    <strong>@summary.ReadCount</strong>
+
+                </div>
+
+                <div>
+
+                    <span class="analytics-legend-dot sent"></span>
+
+                    <span>Unread messages</span>
+
+                    <strong>@summary.UnreadCount</strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Category Distribution -->
+
+        <section class="analytics-card">
+
+            <div class="analytics-card-header">
+
+                <div>
+
+                    <h2>Category Distribution</h2>
+
+                    <p>Distribution of your active labels</p>
+
+                </div>
+
+                <span class="material-symbols-outlined analytics-heading-icon">
+                    label
+                </span>
+
+            </div>
+
+            <div class="analytics-category-summary">
+
+                <strong>
+                    @Model.TotalCategoryAssignments
+                </strong>
+
+                <span>Total label assignments</span>
+
+            </div>
+
+            <div class="analytics-category-list">
+
+                @foreach (var category in Model.Categories)
+                {
+                    <a asp-controller="Mailbox"
+                       asp-action="Category"
+                       asp-route-categoryId="@category.CategoryId"
+                       class="analytics-category-item">
+
+                        <div class="analytics-category-heading">
+
+                            <span class="analytics-category-dot"
+                                  style="background-color: @category.Color;">
+                            </span>
+
+                            <span class="analytics-category-name">
+                                @category.CategoryName
+                            </span>
+
+                            <strong>
+                                @category.MessageCount
+                            </strong>
+
+                            <small>
+                                @category.Percentage.ToString("0.#", culture)%
+                            </small>
+
+                        </div>
+
+                        <div class="analytics-category-track"
+                             role="progressbar"
+                             aria-label="@category.CategoryName"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             aria-valuenow="@category.Percentage.ToString(culture)">
+
+                            <div class="analytics-category-fill"
+                                 style="width: @(category.Percentage.ToString(culture))%; background-color: @category.Color;">
+                            </div>
+
+                        </div>
+
+                    </a>
+                }
+
+            </div>
+
+            @if (Model.TotalCategoryAssignments == 0)
+            {
+                <div class="analytics-empty-note">
+
+                    <span class="material-symbols-outlined">
+                        info
+                    </span>
+
+                    Assign labels to your messages
+                    to see category statistics.
+
+                </div>
+            }
+
+        </section>
+
+    </div>
+
+
+    <!-- Footer -->
+
+    <footer class="analytics-footer">
+
+        <span class="material-symbols-outlined">
+            schedule
+        </span>
+
+        Last updated:
+        @Model.GeneratedAtUtc.ToString("dd MMM yyyy, HH:mm", culture)
+        UTC
+
+    </footer>
+
+</div>
+
+
+<script type="application/json" id="analyticsChartData">
+    @Html.Raw(JsonSerializer.Serialize(chartData))
+</script>
+
+
+@section Scripts {
+
+    <script src="~/lib/chartjs/chart.umd.min.js"
+            asp-append-version="true">
+    </script>
+
+    <script src="~/js/analytics.js"
+            asp-append-version="true">
+    </script>
+
+}

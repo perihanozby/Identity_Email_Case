@@ -74,6 +74,7 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IProfileImageService,ProfileImageService>();
 builder.Services.AddScoped<IPasswordResetService,PasswordResetService>();
+builder.Services.AddScoped<IAnalyticsService,AnalyticsService>();
 
 builder.Services.Configure<VerificationCodeSettings>(builder.Configuration.GetSection("VerificationCodeSettings"));
 builder.Services.Configure<PasswordResetSettings>(builder.Configuration.GetSection("PasswordReset"));
