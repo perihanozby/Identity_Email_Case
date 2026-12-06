@@ -1,0 +1,73 @@
+﻿@{
+    Layout = "~/Views/Shared/_PasswordResetLayout.cshtml";
+
+    ViewData["Title"] = "Check Your Email";
+}
+
+<div class="reset-page-icon">
+
+    <svg viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8">
+
+        <rect x="3" y="5"
+              width="18" height="14"
+              rx="3" />
+
+        <path d="m3 7 9 6 9-6" />
+
+    </svg>
+
+</div>
+
+<span class="reset-eyebrow">
+    ACCOUNT RECOVERY
+</span>
+
+<h1 class="reset-title">
+    Check your email
+</h1>
+
+<p class="reset-description">
+
+    If an account exists for the email address
+    you provided, a password reset link
+    has been sent.
+
+</p>
+
+<div class="reset-information">
+
+    <strong>Didn't receive the email?</strong>
+
+    <p>
+
+        Check your spam or junk folder.
+        Make sure you entered the correct
+        email address.
+
+    </p>
+
+</div>
+
+<a asp-controller="Login"
+   asp-action="SignIn"
+   class="reset-primary-button">
+
+    Back to sign in
+
+</a>
+
+<div class="reset-footer-text">
+
+    Still having trouble?
+
+    <a asp-controller="PasswordReset"
+       asp-action="ForgotPassword">
+
+        Try again
+
+    </a>
+
+</div>

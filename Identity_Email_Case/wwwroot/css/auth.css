@@ -424,3 +424,21 @@ body {
         color: #182F8D;
         text-decoration: underline;
     }
+/* Forgot password link */
+
+.forgot-password-link {
+    color: #3448A5;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .forgot-password-link:hover {
+        color: #182F8D;
+        text-decoration: underline;
+    }
+
+    .forgot-password-link:focus-visible {
+        outline: 2px solid #3448A5;
+        outline-offset: 3px;
+    }

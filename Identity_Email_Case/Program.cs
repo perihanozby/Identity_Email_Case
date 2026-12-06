@@ -8,6 +8,7 @@ using Identity_Email_Case.Services.Concrete;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using System.Security.Claims;
+using Identity_Email_Case.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,9 +40,13 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     options.Lockout.MaxFailedAccessAttempts = 5;
     options.Lockout.AllowedForNewUsers = true;
+
+    options.Tokens.PasswordResetTokenProvider =
+    "PostivaPasswordReset";
 })
     .AddEntityFrameworkStores<EmailContext>()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddTokenProvider<PasswordResetTokenProvider>("PostivaPasswordReset");
 
 ///////////////////////////////////////////////////////////////////////
 ///Cookie Configuration
@@ -68,8 +73,10 @@ builder.Services.AddScoped<IDraftService, DraftService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IProfileImageService,ProfileImageService>();
+builder.Services.AddScoped<IPasswordResetService,PasswordResetService>();
 
 builder.Services.Configure<VerificationCodeSettings>(builder.Configuration.GetSection("VerificationCodeSettings"));
+builder.Services.Configure<PasswordResetSettings>(builder.Configuration.GetSection("PasswordReset"));
 
 builder.Services.AddDistributedMemoryCache();
 
@@ -93,12 +100,18 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode =
         StatusCodes.Status429TooManyRequests;
 
+
+    // ==========================================
+    // PROFILE PASSWORD CHANGE
+    // ==========================================
+
     options.AddPolicy(
         "ProfilePasswordChange",
         httpContext =>
         {
             var userId = httpContext.User
-                .FindFirstValue(ClaimTypes.NameIdentifier);
+                .FindFirstValue(
+                    ClaimTypes.NameIdentifier);
 
             var partitionKey = userId
                 ?? httpContext.Connection
@@ -112,7 +125,66 @@ builder.Services.AddRateLimiter(options =>
                     {
                         PermitLimit = 5,
 
-                        Window = TimeSpan.FromMinutes(5),
+                        Window =
+                            TimeSpan.FromMinutes(5),
+
+                        QueueLimit = 0,
+
+                        AutoReplenishment = true
+                    });
+        });
+
+
+    // ==========================================
+    // FORGOT PASSWORD
+    // ==========================================
+
+    options.AddPolicy(
+        "ForgotPassword",
+        httpContext =>
+        {
+            var ipAddress = httpContext.Connection
+                .RemoteIpAddress?.ToString()
+                ?? "unknown";
+
+            return RateLimitPartition
+                .GetFixedWindowLimiter(
+                    ipAddress,
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 3,
+
+                        Window =
+                            TimeSpan.FromMinutes(10),
+
+                        QueueLimit = 0,
+
+                        AutoReplenishment = true
+                    });
+        });
+
+
+    // ==========================================
+    // RESET PASSWORD
+    // ==========================================
+
+    options.AddPolicy(
+        "ResetPassword",
+        httpContext =>
+        {
+            var ipAddress = httpContext.Connection
+                .RemoteIpAddress?.ToString()
+                ?? "unknown";
+
+            return RateLimitPartition
+                .GetFixedWindowLimiter(
+                    ipAddress,
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 10,
+
+                        Window =
+                            TimeSpan.FromMinutes(10),
 
                         QueueLimit = 0,
 

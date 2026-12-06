@@ -1,0 +1,59 @@
+﻿@{
+    Layout = "~/Views/Shared/_PasswordResetLayout.cshtml";
+
+    ViewData["Title"] = "Invalid Reset Link";
+}
+
+<div class="reset-page-icon reset-icon-warning">
+
+    <svg viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8">
+
+        <circle cx="12"
+                cy="12"
+                r="9" />
+
+        <path d="M12 7v6" />
+
+        <path d="M12 16h.01" />
+
+    </svg>
+
+</div>
+
+<span class="reset-eyebrow">
+    ACCOUNT RECOVERY
+</span>
+
+<h1 class="reset-title">
+    This link is no longer valid
+</h1>
+
+<p class="reset-description">
+
+    Your password reset link may have expired,
+    already been used, or become invalid.
+
+    Please request a new link to continue.
+
+</p>
+
+<a asp-controller="PasswordReset"
+   asp-action="ForgotPassword"
+   class="reset-primary-button">
+
+    Request a new link
+
+</a>
+
+<a asp-controller="Login"
+   asp-action="SignIn"
+   class="reset-back-link">
+
+    <span aria-hidden="true">&larr;</span>
+
+    Back to sign in
+
+</a>
