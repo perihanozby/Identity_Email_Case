@@ -1872,3 +1872,266 @@ a.postiva-detail-secondary {
         font-size: 11px;
     }
 }
+
+/* =====================================
+   POSTIVA - TRASH MODULE
+   ===================================== */
+
+/* Trash Information */
+
+.postiva-trash-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid #E2E5EF;
+    border-radius: 8px;
+    background: #F5F6FA;
+    color: #757683;
+}
+
+    .postiva-trash-information
+    .material-symbols-outlined {
+        font-size: 19px;
+        color: #3448A5;
+        flex-shrink: 0;
+    }
+
+    .postiva-trash-information p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+/* Empty Trash */
+
+.postiva-empty-trash-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 11px 14px;
+    border: 1px solid #F0CACA;
+    border-radius: 8px;
+    background: #FFF1F1;
+    color: #BA1A1A;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .2s;
+}
+
+    .postiva-empty-trash-button:hover {
+        background: #FDE2E2;
+    }
+
+/* Trash List */
+
+.postiva-trash-row {
+    background: #FFFFFF;
+}
+
+    .postiva-trash-row:hover {
+        background: #F7F8FC;
+    }
+
+    .postiva-trash-row.selected {
+        background: #E8ECFF;
+        border-left-color: #3448A5;
+    }
+
+.postiva-trash-message-link {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    text-decoration: none;
+    color: inherit;
+}
+
+    .postiva-trash-message-link:hover {
+        text-decoration: none;
+        color: inherit;
+    }
+
+.postiva-trash-row
+.postiva-message-avatar {
+    background: #ECEEF4;
+    color: #757683;
+}
+
+.postiva-trash-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 7px;
+    font-size: 10px;
+    color: #9295A5;
+}
+
+    .postiva-trash-status
+    .material-symbols-outlined {
+        font-size: 14px;
+    }
+
+/* Common Trash Buttons */
+
+.postiva-move-trash-button,
+.postiva-restore-button,
+.postiva-delete-forever-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s, color .2s, border-color .2s;
+}
+
+    .postiva-move-trash-button
+    .material-symbols-outlined,
+    .postiva-restore-button
+    .material-symbols-outlined,
+    .postiva-delete-forever-button
+    .material-symbols-outlined {
+        font-size: 19px;
+    }
+
+/* Move to Trash */
+
+.postiva-move-trash-button {
+    background: #FFF1F1;
+    color: #BA1A1A;
+}
+
+    .postiva-move-trash-button:hover {
+        background: #FDE2E2;
+    }
+
+/* Restore */
+
+.postiva-restore-button {
+    background: #E9F7EF;
+    color: #18794E;
+    border-color: #CDEAD9;
+}
+
+    .postiva-restore-button:hover {
+        background: #D5F0E0;
+    }
+
+/* Permanent Delete */
+
+.postiva-delete-forever-button {
+    background: #BA1A1A;
+    color: #FFFFFF;
+    border-color: #BA1A1A;
+}
+
+    .postiva-delete-forever-button:hover {
+        background: #961515;
+        border-color: #961515;
+    }
+
+/* Detail Banner */
+
+.postiva-trash-detail-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 16px 18px;
+    border: 1px solid #F0D6AE;
+    border-radius: 10px;
+    background: #FFF7E8;
+    color: #946200;
+}
+
+    .postiva-trash-detail-banner > .material-symbols-outlined {
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .postiva-trash-detail-banner strong {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .postiva-trash-detail-banner p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+.postiva-trash-deleted-date {
+    margin-top: 8px;
+    font-size: 11px;
+}
+
+/* Trash Badge */
+
+.postiva-trash-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #FDE8E8;
+    color: #BA1A1A;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+    .postiva-trash-badge
+    .material-symbols-outlined {
+        font-size: 15px;
+    }
+
+/* Accessibility */
+
+.postiva-move-trash-button:focus-visible,
+.postiva-restore-button:focus-visible,
+.postiva-delete-forever-button:focus-visible,
+.postiva-empty-trash-button:focus-visible,
+.postiva-trash-message-link:focus-visible {
+    outline: 2px solid #3448A5;
+    outline-offset: 2px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .postiva-move-trash-button,
+    .postiva-restore-button,
+    .postiva-delete-forever-button {
+        padding: 8px 10px;
+        font-size: 11px;
+        gap: 5px;
+    }
+
+    .postiva-trash-detail-banner {
+        padding: 12px;
+        margin-bottom: 18px;
+    }
+
+    .postiva-trash-information {
+        padding: 10px;
+    }
+
+    .postiva-trash-detail-banner p {
+        font-size: 11px;
+    }
+}

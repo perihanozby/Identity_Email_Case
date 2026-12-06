@@ -6,9 +6,13 @@ namespace Identity_Email_Case.Services.Abstract
 {
     public interface IMessageService
     {
+        // Compose
+
         Task<MessageSendResult> SendMessageAsync(
             string senderId,
             ComposeMessageViewModel model);
+
+        // Mailbox
 
         Task<MailboxListViewModel> GetInboxAsync(
             string userId,
@@ -20,6 +24,8 @@ namespace Identity_Email_Case.Services.Abstract
             string? searchTerm,
             string? filter);
 
+        // Message Detail
+
         Task<MessageDetailViewModel?> GetMessageDetailAsync(
             string userId,
             int messageId);
@@ -29,6 +35,8 @@ namespace Identity_Email_Case.Services.Abstract
             int messageId,
             bool isRead);
 
+        // Reply & Forward
+
         Task<ComposeMessageViewModel?> PrepareReplyAsync(
             string userId,
             int messageId);
@@ -37,11 +45,13 @@ namespace Identity_Email_Case.Services.Abstract
             string userId,
             int messageId);
 
+        // Drafts
+
         Task<MessageSendResult> SendDraftAsync(
             string userId,
             ComposeMessageViewModel model);
 
-        // Starred Messages
+        // Starred
 
         Task<MailboxListViewModel> GetStarredMessagesAsync(
             string userId,
@@ -52,5 +62,30 @@ namespace Identity_Email_Case.Services.Abstract
             string userId,
             int messageId,
             bool isStarred);
+
+        // Trash
+
+        Task<MailboxListViewModel> GetTrashMessagesAsync(
+            string userId,
+            string? searchTerm);
+
+        Task<MessageDetailViewModel?> GetTrashMessageDetailAsync(
+            string userId,
+            int messageId);
+
+        Task<bool> MoveToTrashAsync(
+            string userId,
+            int messageId);
+
+        Task<bool> RestoreMessageAsync(
+            string userId,
+            int messageId);
+
+        Task<bool> PermanentlyDeleteMessageAsync(
+            string userId,
+            int messageId);
+
+        Task<int> EmptyTrashAsync(
+            string userId);
     }
 }

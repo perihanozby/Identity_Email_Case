@@ -28,5 +28,11 @@ namespace Identity_Email_Case.ViewModels
         public bool IsStarred { get; set; }
 
         public bool IsSender { get; set; }
+
+        // Trash Properties
+
+        public bool IsDeleted { get; set; }
+
+        public DateTime? DeletedDate { get; set; }
     }
 }

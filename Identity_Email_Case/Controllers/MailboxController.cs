@@ -711,5 +711,194 @@ namespace Identity_Email_Case.Controllers
 
 
 
+        [HttpGet]
+        public async Task<IActionResult> Trash(
+            string? searchTerm,
+            int? messageId = null)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var model = await _messageService
+                .GetTrashMessagesAsync(
+                    userId,
+                    searchTerm);
+
+            if (messageId.HasValue)
+            {
+                var detail = await _messageService
+                    .GetTrashMessageDetailAsync(
+                        userId,
+                        messageId.Value);
+
+                if (detail == null)
+                {
+                    return NotFound();
+                }
+
+                model.SelectedMessageId = detail.MessageId;
+
+                model.SelectedMessage = detail;
+            }
+
+            return View(model);
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MoveToTrash(
+            int messageId,
+            string? folder,
+            string? searchTerm,
+            string? filter)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var detail = await _messageService
+                .GetMessageDetailAsync(
+                    userId,
+                    messageId);
+
+            if (detail == null)
+            {
+                return NotFound();
+            }
+
+            var actionName = ResolveMailboxAction(
+                folder,
+                detail);
+
+            var deleted = await _messageService
+                .MoveToTrashAsync(
+                    userId,
+                    messageId);
+
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            TempData["SuccessMessage"] =
+                "Message moved to trash.";
+
+            return RedirectToAction(
+                actionName,
+                new
+                {
+                    searchTerm,
+                    filter
+                });
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RestoreMessage(
+            int messageId,
+            string? searchTerm)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var restored = await _messageService
+                .RestoreMessageAsync(
+                    userId,
+                    messageId);
+
+            if (!restored)
+            {
+                return NotFound();
+            }
+
+            TempData["SuccessMessage"] =
+                "Message restored successfully.";
+
+            return RedirectToAction(
+                nameof(Trash),
+                new
+                {
+                    searchTerm
+                });
+        }
+
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> PermanentlyDeleteMessage(
+            int messageId,
+            string? searchTerm)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var deleted = await _messageService
+                .PermanentlyDeleteMessageAsync(
+                    userId,
+                    messageId);
+
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            TempData["SuccessMessage"] =
+                "Message permanently deleted.";
+
+            return RedirectToAction(
+                nameof(Trash),
+                new
+                {
+                    searchTerm
+                });
+        }
+
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EmptyTrash()
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var deletedCount = await _messageService
+                .EmptyTrashAsync(userId);
+
+            TempData["SuccessMessage"] = deletedCount switch
+            {
+                0 => "Your trash is already empty.",
+
+                1 => "1 message permanently deleted.",
+
+                _ => $"{deletedCount} messages permanently deleted."
+            };
+
+            return RedirectToAction(nameof(Trash));
+        }
+
+
     }
 }

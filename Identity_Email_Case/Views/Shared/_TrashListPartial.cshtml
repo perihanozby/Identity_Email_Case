@@ -1,0 +1,267 @@
+﻿
+@model Identity_Email_Case.ViewModels.MailboxListViewModel
+
+@{
+    var hasSearch =
+        !string.IsNullOrWhiteSpace(Model.SearchTerm);
+}
+
+<section class="postiva-message-panel">
+
+    <!-- Header -->
+
+    <div class="postiva-list-header">
+
+        <div class="postiva-list-heading">
+
+            <h2>Trash</h2>
+
+            <a asp-controller="Mailbox"
+               asp-action="Trash"
+               asp-route-searchTerm="@Model.SearchTerm"
+               class="postiva-refresh"
+               title="Refresh"
+               aria-label="Refresh">
+
+                <span class="material-symbols-outlined">
+                    refresh
+                </span>
+
+            </a>
+
+        </div>
+
+        <!-- Search -->
+
+        <form asp-controller="Mailbox"
+              asp-action="Trash"
+              method="get"
+              class="postiva-search-form">
+
+            <span class="material-symbols-outlined">
+                search
+            </span>
+
+            <input type="search"
+                   name="searchTerm"
+                   value="@Model.SearchTerm"
+                   placeholder="Search trash..."
+                   maxlength="200"
+                   aria-label="Search trash" />
+
+            <button type="submit"
+                    aria-label="Search">
+
+                <span class="material-symbols-outlined">
+                    arrow_forward
+                </span>
+
+            </button>
+
+        </form>
+
+        <!-- Trash Information -->
+
+        <div class="postiva-trash-information">
+
+            <span class="material-symbols-outlined">
+                info
+            </span>
+
+            <p>
+                Messages in trash can be restored
+                or permanently deleted.
+            </p>
+
+        </div>
+
+        <!-- Empty Trash -->
+
+        @if (Model.Messages.Any() || hasSearch)
+        {
+            <form asp-controller="Mailbox"
+                  asp-action="EmptyTrash"
+                  method="post"
+                  onsubmit="return confirm('Permanently delete ALL messages in your trash, including messages outside the current search? This action cannot be undone.');">
+
+                <button type="submit"
+                        class="postiva-empty-trash-button">
+
+                    <span class="material-symbols-outlined">
+                        delete_forever
+                    </span>
+
+                    Empty Trash
+
+                </button>
+
+            </form>
+        }
+
+    </div>
+
+    <!-- Result Count -->
+
+    <div class="postiva-result-count">
+
+        @Model.TotalCount
+
+        @(Model.TotalCount == 1
+            ? "deleted message"
+            : "deleted messages")
+
+    </div>
+
+    <!-- Trash List -->
+
+    <div class="postiva-message-list">
+
+        @if (!Model.Messages.Any())
+        {
+            <div class="postiva-empty-list">
+
+                <span class="material-symbols-outlined">
+
+                    @(hasSearch
+                        ? "search_off"
+                        : "delete_outline")
+
+                </span>
+
+                <h3>
+
+                    @(hasSearch
+                        ? "No messages found"
+                        : "Your trash is empty")
+
+                </h3>
+
+                <p>
+
+                    @(hasSearch
+                        ? "Try a different search."
+                        : "Deleted messages will appear here.")
+
+                </p>
+
+                @if (hasSearch)
+                {
+                    <a asp-controller="Mailbox"
+                       asp-action="Trash">
+
+                        Clear search
+
+                    </a>
+                }
+
+            </div>
+        }
+        else
+        {
+            @foreach (var message in Model.Messages)
+            {
+                var displayName = message.IsSender
+
+                    ? message.ReceiverName
+
+                    : message.SenderName;
+
+                var displayEmail = message.IsSender
+
+                    ? message.ReceiverEmail
+
+                    : message.SenderEmail;
+
+                var avatarInitial =
+                    string.IsNullOrWhiteSpace(displayName)
+
+                        ? "?"
+
+                        : displayName.Substring(0, 1)
+                            .ToUpperInvariant();
+
+                var isSelected =
+                    Model.SelectedMessageId == message.MessageId;
+
+                <article class="postiva-message-row
+                         postiva-trash-row
+                         @(isSelected ? "selected" : "")">
+
+                    <a asp-controller="Mailbox"
+                       asp-action="Trash"
+                       asp-route-messageId="@message.MessageId"
+                       asp-route-searchTerm="@Model.SearchTerm"
+                       class="postiva-message-item
+                              postiva-trash-message-link">
+
+                        <span class="postiva-message-avatar">
+
+                            @avatarInitial
+
+                        </span>
+
+                        <span class="postiva-message-content">
+
+                            <span class="postiva-message-top">
+
+                                <span class="postiva-message-name"
+                                      title="@displayEmail">
+
+                                    @if (message.IsSender)
+                                    {
+                                        <span>To: </span>
+                                    }
+
+                                    @displayName
+
+                                </span>
+
+                                @if (message.DeletedDate.HasValue)
+                                {
+                                    <time class="postiva-message-date"
+                                          title="Deleted date"
+                                          datetime="@DateTime.SpecifyKind(
+                                              message.DeletedDate.Value,
+                                              DateTimeKind.Utc).ToString("O")">
+
+                                        @message.DeletedDate.Value
+                                            .ToString("dd MMM")
+
+                                    </time>
+                                }
+
+                            </span>
+
+                            <span class="postiva-message-subject">
+
+                                @message.Subject
+
+                            </span>
+
+                            <span class="postiva-message-preview">
+
+                                @message.Preview
+
+                            </span>
+
+                            <span class="postiva-trash-status">
+
+                                <span class="material-symbols-outlined">
+                                    delete
+                                </span>
+
+                                In Trash
+
+                            </span>
+
+                        </span>
+
+                    </a>
+
+                </article>
+            }
+        }
+
+    </div>
+
+</section>

@@ -22,7 +22,7 @@
 
 <section class="postiva-detail-panel">
 
-    <!-- Detail Toolbar -->
+    <!-- Toolbar -->
 
     <div class="postiva-detail-toolbar">
 
@@ -76,7 +76,7 @@
 
         </form>
 
-        <!-- Starred Status -->
+        <!-- Star -->
 
         <form asp-controller="Mailbox"
               asp-action="SetStarredStatus"
@@ -130,9 +130,45 @@
 
         </form>
 
+        <!-- Move to Trash -->
+
+        <form asp-controller="Mailbox"
+              asp-action="MoveToTrash"
+              method="post"
+              onsubmit="return confirm('Move this message to trash?');">
+
+            <input type="hidden"
+                   name="messageId"
+                   value="@message.MessageId" />
+
+            <input type="hidden"
+                   name="folder"
+                   value="@Model.FolderName" />
+
+            <input type="hidden"
+                   name="searchTerm"
+                   value="@Model.SearchTerm" />
+
+            <input type="hidden"
+                   name="filter"
+                   value="@Model.Filter" />
+
+            <button type="submit"
+                    class="postiva-move-trash-button">
+
+                <span class="material-symbols-outlined">
+                    delete
+                </span>
+
+                <span>Move to Trash</span>
+
+            </button>
+
+        </form>
+
         <div class="postiva-toolbar-spacer"></div>
 
-        <!-- Close Detail -->
+        <!-- Close -->
 
         <a asp-controller="Mailbox"
            asp-action="@actionName"
@@ -150,7 +186,7 @@
 
     </div>
 
-    <!-- Detail Content -->
+    <!-- Content -->
 
     <div class="postiva-detail-content">
 
@@ -182,7 +218,7 @@
 
         </div>
 
-        <!-- Sender Information -->
+        <!-- Sender -->
 
         <div class="postiva-detail-sender">
 
@@ -234,7 +270,7 @@
 
         </div>
 
-        <!-- Message Body -->
+        <!-- Body -->
 
         <div class="postiva-detail-body">@message.Body</div>
 

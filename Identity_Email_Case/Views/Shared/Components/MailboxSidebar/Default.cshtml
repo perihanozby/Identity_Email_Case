@@ -19,6 +19,9 @@
     var isStarred = isMailbox &&
         currentAction == "Starred";
 
+    var isTrash = isMailbox &&
+        currentAction == "Trash";
+
     var isDrafts = isMailbox &&
         (
             currentAction == "Drafts" ||
@@ -150,7 +153,10 @@
 
         <!-- Trash -->
 
-        <span class="sidebar-link pending-link">
+        <a asp-controller="Mailbox"
+            asp-action="Trash"
+            class="sidebar-link @(isTrash ? "active" : "")"
+            aria-current="@(isTrash ? "page" : null)">
 
             <span class="material-symbols-outlined">
                 delete
@@ -162,7 +168,7 @@
                 @Model.TrashCount
             </span>
 
-        </span>
+        </a>
 
     </nav>
 

@@ -172,6 +172,7 @@ namespace Identity_Email_Case.Services.Concrete
 
 
 
+
         private async Task<MailboxListViewModel> BuildMailboxListAsync(
             IQueryable<MessageUserState> query,
             string folderName,
@@ -195,7 +196,8 @@ namespace Identity_Email_Case.Services.Concrete
                         => "unread",
 
                 "starred" when
-                    folderName != "Starred"
+                    folderName == "Inbox" ||
+                    folderName == "Sent"
                         => "starred",
 
                 _ => "all"
@@ -251,13 +253,19 @@ namespace Identity_Email_Case.Services.Concrete
                     break;
             }
 
+            // Sorting
+
+            var orderedQuery = folderName == "Trash"
+
+                ? query.OrderByDescending(x => x.DeletedDate)
+                       .ThenByDescending(x => x.MessageId)
+
+                : query.OrderByDescending(x => x.Message.SendDate)
+                       .ThenByDescending(x => x.MessageId);
+
             // Projection
 
-            var messages = await query
-
-                .OrderByDescending(x => x.Message.SendDate)
-
-                .ThenByDescending(x => x.MessageId)
+            var messages = await orderedQuery
 
                 .Select(x => new MessageListItemViewModel
                 {
@@ -310,8 +318,11 @@ namespace Identity_Email_Case.Services.Concrete
 
                     IsStarred = x.IsStarred,
 
-                    IsSender = x.Message.SenderId == x.UserId
+                    IsSender = x.Message.SenderId == x.UserId,
 
+                    IsDeleted = x.IsDeleted,
+
+                    DeletedDate = x.DeletedDate
                 })
 
                 .ToListAsync();
@@ -732,6 +743,201 @@ namespace Identity_Email_Case.Services.Concrete
 
             return affectedRows > 0;
         }
+
+
+        private IQueryable<MessageUserState> GetOwnedMessageStates(
+            string userId)
+        {
+            return _context.MessageUserStates
+
+                .Where(x =>
+                    x.UserId == userId &&
+
+                    !x.Message.IsDraft &&
+
+                    !x.IsPermanentlyDeleted &&
+
+                    (
+                        x.Message.SenderId == userId ||
+                        x.Message.ReceiverId == userId
+                    ));
+        }
+
+
+        public async Task<MailboxListViewModel> GetTrashMessagesAsync(
+            string userId,
+            string? searchTerm)
+        {
+            var query = GetOwnedMessageStates(userId)
+
+                .AsNoTracking()
+
+                .Where(x => x.IsDeleted);
+
+            return await BuildMailboxListAsync(
+                query,
+                "Trash",
+                searchTerm,
+                "all");
+        }
+
+
+        public async Task<bool> MoveToTrashAsync(
+            string userId,
+            int messageId)
+        {
+            var deletedDate = DateTime.UtcNow;
+
+            var affectedRows = await GetOwnedMessageStates(userId)
+
+                .Where(x =>
+                    x.MessageId == messageId &&
+                    !x.IsDeleted)
+
+                .ExecuteUpdateAsync(setters => setters
+
+                    .SetProperty(
+                        x => x.IsDeleted,
+                        true)
+
+                    .SetProperty(
+                        x => x.DeletedDate,
+                        deletedDate));
+
+            return affectedRows > 0;
+        }
+
+
+        public async Task<bool> RestoreMessageAsync(
+            string userId,
+            int messageId)
+        {
+            var affectedRows = await GetOwnedMessageStates(userId)
+
+                .Where(x =>
+                    x.MessageId == messageId &&
+                    x.IsDeleted)
+
+                .ExecuteUpdateAsync(setters => setters
+
+                    .SetProperty(
+                        x => x.IsDeleted,
+                        false)
+
+                    .SetProperty(
+                        x => x.DeletedDate,
+                        (DateTime?)null));
+
+            return affectedRows > 0;
+        }
+
+
+        public async Task<bool> PermanentlyDeleteMessageAsync(
+            string userId,
+            int messageId)
+        {
+            var affectedRows = await GetOwnedMessageStates(userId)
+
+                .Where(x =>
+                    x.MessageId == messageId &&
+                    x.IsDeleted)
+
+                .ExecuteUpdateAsync(setters => setters
+
+                    .SetProperty(
+                        x => x.IsPermanentlyDeleted,
+                        true));
+
+            return affectedRows > 0;
+        }
+
+
+        public async Task<int> EmptyTrashAsync(
+            string userId)
+        {
+            var affectedRows = await GetOwnedMessageStates(userId)
+
+                .Where(x => x.IsDeleted)
+
+                .ExecuteUpdateAsync(setters => setters
+
+                    .SetProperty(
+                        x => x.IsPermanentlyDeleted,
+                        true));
+
+            return affectedRows;
+        }
+
+
+        public async Task<MessageDetailViewModel?> GetTrashMessageDetailAsync(
+            string userId,
+            int messageId)
+        {
+            return await GetOwnedMessageStates(userId)
+
+                .AsNoTracking()
+
+                .Where(x =>
+                    x.MessageId == messageId &&
+                    x.IsDeleted)
+
+                .Select(x => new MessageDetailViewModel
+                {
+                    MessageId = x.MessageId,
+
+                    SenderName =
+                        x.Message.Sender.Name + " " +
+                        x.Message.Sender.Surname,
+
+                    SenderEmail =
+                        x.Message.Sender.Email ?? string.Empty,
+
+                    SenderImageUrl =
+                        x.Message.Sender.ImageUrl,
+
+                    ReceiverName =
+                        x.Message.Receiver != null
+
+                            ? x.Message.Receiver.Name + " " +
+                              x.Message.Receiver.Surname
+
+                            : string.Empty,
+
+                    ReceiverEmail =
+                        x.Message.Receiver != null
+
+                            ? x.Message.Receiver.Email ?? string.Empty
+
+                            : string.Empty,
+
+                    ReceiverImageUrl =
+                        x.Message.Receiver != null
+
+                            ? x.Message.Receiver.ImageUrl
+
+                            : null,
+
+                    Subject = x.Message.Subject,
+
+                    Body = x.Message.Body,
+
+                    SendDate = x.Message.SendDate,
+
+                    IsRead = x.IsRead,
+
+                    IsStarred = x.IsStarred,
+
+                    IsSender = x.Message.SenderId == userId,
+
+                    IsDeleted = x.IsDeleted,
+
+                    DeletedDate = x.DeletedDate
+                })
+
+                .FirstOrDefaultAsync();
+        }
+
+
 
 
     }
