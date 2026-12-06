@@ -9,6 +9,7 @@ namespace Identity_Email_Case.Enums
         ReceiverNotVerified,
         CannotSendToSelf,
         InvalidMessage,
-        Failed
+        Failed,
+        DraftNotFound
     }
 }

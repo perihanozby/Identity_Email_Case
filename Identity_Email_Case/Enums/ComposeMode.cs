@@ -4,6 +4,7 @@
     {
         New = 0,
         Reply = 1,
-        Forward = 2
+        Forward = 2,
+        Draft = 3
     }
 }

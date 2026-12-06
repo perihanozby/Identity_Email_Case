@@ -13,9 +13,15 @@
     var isInbox = isMailbox && currentAction == "Inbox";
 
     var isSent = isMailbox && currentAction == "Sent";
+
+    var isDrafts = isMailbox &&
+        (currentAction == "Drafts" ||
+         currentAction == "EditDraft");
 }
 
 <aside class="mailbox-sidebar" id="mailboxSidebar">
+
+    <!-- Sidebar Brand -->
 
     <div class="sidebar-brand">
 
@@ -41,6 +47,8 @@
 
     </div>
 
+    <!-- Compose Button -->
+
     <a asp-controller="Mailbox"
        asp-action="Compose"
        class="compose-button">
@@ -53,7 +61,11 @@
 
     </a>
 
+    <!-- Main Navigation -->
+
     <nav class="sidebar-navigation">
+
+        <!-- Inbox -->
 
         <a asp-controller="Mailbox"
            asp-action="Inbox"
@@ -72,6 +84,8 @@
 
         </a>
 
+        <!-- Starred -->
+
         <span class="sidebar-link pending-link">
 
             <span class="material-symbols-outlined">
@@ -85,6 +99,8 @@
             </span>
 
         </span>
+
+        <!-- Sent -->
 
         <a asp-controller="Mailbox"
            asp-action="Sent"
@@ -103,7 +119,12 @@
 
         </a>
 
-        <span class="sidebar-link pending-link">
+        <!-- Drafts -->
+
+        <a asp-controller="Mailbox"
+           asp-action="Drafts"
+           class="sidebar-link @(isDrafts ? "active" : "")"
+           aria-current="@(isDrafts ? "page" : null)">
 
             <span class="material-symbols-outlined">
                 draft
@@ -115,7 +136,9 @@
                 @Model.DraftCount
             </span>
 
-        </span>
+        </a>
+
+        <!-- Trash -->
 
         <span class="sidebar-link pending-link">
 
@@ -132,6 +155,8 @@
         </span>
 
     </nav>
+
+    <!-- Labels Section -->
 
     <div class="sidebar-section-title">
         LABELS
@@ -160,7 +185,11 @@
 
     </nav>
 
+    <!-- Sidebar Bottom -->
+
     <div class="sidebar-bottom">
+
+        <!-- Settings -->
 
         <span class="sidebar-link pending-link">
 
@@ -171,6 +200,8 @@
             Settings
 
         </span>
+
+        <!-- User Profile -->
 
         <div class="sidebar-profile">
 
@@ -199,6 +230,8 @@
             </div>
 
         </div>
+
+        <!-- Logout -->
 
         <form asp-controller="Login"
               asp-action="Logout"

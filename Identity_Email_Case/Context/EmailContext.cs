@@ -134,6 +134,15 @@ namespace Identity_Email_Case.Context
                 new Category { CategoryId = 6, CategoryName = "Other", Color = "#757683" }
 
             );
+
+            builder.Entity<Message>()
+    .Property(x => x.DraftReceiverEmail)
+    .HasMaxLength(256)
+    .IsRequired(false);
+
+            builder.Entity<Message>()
+                .Property(x => x.DraftUpdatedDate)
+                .IsRequired(false);
         }
 
     }

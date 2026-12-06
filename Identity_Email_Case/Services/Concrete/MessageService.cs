@@ -511,6 +511,138 @@ namespace Identity_Email_Case.Services.Concrete
         }
 
 
+        public async Task<MessageSendResult> SendDraftAsync(
+            string userId,
+            ComposeMessageViewModel model)
+        {
+            if (!model.DraftId.HasValue)
+            {
+                return MessageSendResult.DraftNotFound;
+            }
+
+            if (string.IsNullOrWhiteSpace(model.ReceiverEmail) ||
+                string.IsNullOrWhiteSpace(model.Subject) ||
+                string.IsNullOrWhiteSpace(model.Body) ||
+                model.ReceiverEmail.Length > 256 ||
+                model.Subject.Length > 200 ||
+                model.Body.Length > 20000)
+            {
+                return MessageSendResult.InvalidMessage;
+            }
+
+            var sender = await _userManager.FindByIdAsync(userId);
+
+            if (sender == null || !sender.EmailConfirmed)
+            {
+                return MessageSendResult.SenderNotFound;
+            }
+
+            var receiver = await _userManager.FindByEmailAsync(
+                model.ReceiverEmail.Trim());
+
+            if (receiver == null)
+            {
+                return MessageSendResult.ReceiverNotFound;
+            }
+
+            if (!receiver.EmailConfirmed)
+            {
+                return MessageSendResult.ReceiverNotVerified;
+            }
+
+            if (receiver.Id == userId)
+            {
+                return MessageSendResult.CannotSendToSelf;
+            }
+
+            try
+            {
+                await using var transaction =
+                    await _context.Database.BeginTransactionAsync();
+
+                var affectedRows = await _context.Messages
+
+                    .Where(x =>
+                        x.MessageId == model.DraftId.Value &&
+                        x.SenderId == userId &&
+                        x.IsDraft &&
+                        _context.MessageUserStates.Any(s =>
+                            s.MessageId == x.MessageId &&
+                            s.UserId == userId &&
+                            !s.IsDeleted &&
+                            !s.IsPermanentlyDeleted))
+
+                    .ExecuteUpdateAsync(setters => setters
+
+                        .SetProperty(
+                            x => x.ReceiverId,
+                            receiver.Id)
+
+                        .SetProperty(
+                            x => x.Subject,
+                            model.Subject.Trim())
+
+                        .SetProperty(
+                            x => x.Body,
+                            model.Body.Trim())
+
+                        .SetProperty(
+                            x => x.SendDate,
+                            DateTime.UtcNow)
+
+                        .SetProperty(
+                            x => x.IsDraft,
+                            false)
+
+                        .SetProperty(
+                            x => x.DraftReceiverEmail,
+                            (string?)null)
+
+                        .SetProperty(
+                            x => x.DraftUpdatedDate,
+                            (DateTime?)null));
+
+                if (affectedRows == 0)
+                {
+                    await transaction.RollbackAsync();
+
+                    return MessageSendResult.DraftNotFound;
+                }
+
+                var receiverState = new MessageUserState
+                {
+                    MessageId = model.DraftId.Value,
+                    UserId = receiver.Id,
+
+                    IsRead = false,
+                    IsStarred = false,
+                    IsDeleted = false,
+                    IsPermanentlyDeleted = false,
+                    DeletedDate = null
+                };
+
+                _context.MessageUserStates.Add(receiverState);
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                return MessageSendResult.Success;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Failed to send draft {DraftId} for user {UserId}",
+                    model.DraftId,
+                    userId);
+
+                return MessageSendResult.Failed;
+            }
+        }
+
+
+
 
 
 

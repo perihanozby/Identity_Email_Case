@@ -213,6 +213,13 @@ namespace Identity_Email_Case.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DraftReceiverEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("DraftUpdatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("IsDraft")
                         .HasColumnType("bit");
 

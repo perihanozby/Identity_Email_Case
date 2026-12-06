@@ -147,33 +147,37 @@
 
         <div class="postiva-detail-body">@message.Body</div>
 
-        <div class="postiva-detail-footer">
+      
+<div class="postiva-detail-footer">
 
-            <button type="button"
-                    class="postiva-detail-secondary"
-                    disabled>
+    <a asp-controller="Mailbox"
+       asp-action="Reply"
+       asp-route-messageId="@message.MessageId"
+       class="postiva-detail-secondary">
 
-                <span class="material-symbols-outlined">
-                    reply
-                </span>
+        <span class="material-symbols-outlined">
+            reply
+        </span>
 
-                Reply
+        Reply
 
-            </button>
+    </a>
 
-            <button type="button"
-                    class="postiva-detail-secondary"
-                    disabled>
+    <a asp-controller="Mailbox"
+       asp-action="Forward"
+       asp-route-messageId="@message.MessageId"
+       class="postiva-detail-secondary">
 
-                <span class="material-symbols-outlined">
-                    forward
-                </span>
+        <span class="material-symbols-outlined">
+            forward
+        </span>
 
-                Forward
+        Forward
 
-            </button>
+    </a>
 
-        </div>
+</div>
+
 
     </div>
 

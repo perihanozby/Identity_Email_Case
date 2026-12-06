@@ -13,14 +13,16 @@ namespace Identity_Email_Case.Controllers
     public class MailboxController : Controller
     {
         private readonly IMessageService _messageService;
-
+        private readonly IDraftService _draftService;
         private readonly UserManager<AppUser> _userManager;
 
         public MailboxController(
             IMessageService messageService,
+            IDraftService draftService,
             UserManager<AppUser> userManager)
         {
             _messageService = messageService;
+            _draftService = draftService;
             _userManager = userManager;
         }
 
@@ -69,16 +71,12 @@ namespace Identity_Email_Case.Controllers
 
 
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Compose(
             ComposeMessageViewModel model)
         {
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
-
             var senderId = _userManager.GetUserId(User);
 
             if (string.IsNullOrEmpty(senderId))
@@ -86,17 +84,106 @@ namespace Identity_Email_Case.Controllers
                 return Challenge();
             }
 
-            var result = await _messageService
-                .SendMessageAsync(senderId, model);
+            // Validate compose mode
+            if (!Enum.IsDefined(typeof(ComposeMode), model.Mode))
+            {
+                return BadRequest();
+            }
+
+            if (model.Mode == ComposeMode.Draft)
+            {
+                if (!model.DraftId.HasValue ||
+                    model.OriginalMessageId.HasValue)
+                {
+                    return BadRequest();
+                }
+            }
+            else if (model.DraftId.HasValue)
+            {
+                return BadRequest();
+            }
+
+            // Validate original message
+            if (model.Mode == ComposeMode.Reply ||
+                model.Mode == ComposeMode.Forward)
+            {
+                if (!model.OriginalMessageId.HasValue)
+                {
+                    return BadRequest();
+                }
+
+                var originalMessage = await _messageService
+                    .GetMessageDetailAsync(
+                        senderId,
+                        model.OriginalMessageId.Value);
+
+                if (originalMessage == null)
+                {
+                    return NotFound();
+                }
+
+                // Reply recipient must be the original participant
+                if (model.Mode == ComposeMode.Reply)
+                {
+                    var expectedEmail = originalMessage.IsSender
+                        ? originalMessage.ReceiverEmail
+                        : originalMessage.SenderEmail;
+
+                    if (!string.Equals(
+                        model.ReceiverEmail?.Trim(),
+                        expectedEmail,
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        model.ReceiverEmail = expectedEmail;
+
+                        ModelState.Remove(
+                            nameof(model.ReceiverEmail));
+
+                        ModelState.AddModelError(
+                            nameof(model.ReceiverEmail),
+                            "The reply recipient cannot be changed.");
+                    }
+                }
+            }
+            else if (model.OriginalMessageId.HasValue)
+            {
+                return BadRequest();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var result = model.Mode == ComposeMode.Draft
+
+    ? await _messageService.SendDraftAsync(
+        senderId,
+        model)
+
+    : await _messageService.SendMessageAsync(
+        senderId,
+        model);
 
             switch (result)
             {
                 case MessageSendResult.Success:
 
-                    TempData["SuccessMessage"] =
-                        "Your message has been sent successfully.";
+                    TempData["SuccessMessage"] = model.Mode switch
+                    {
+                        ComposeMode.Reply =>
+                            "Your reply has been sent successfully.",
 
-                    return RedirectToAction(nameof(Inbox));
+                        ComposeMode.Forward =>
+                            "Your message has been forwarded successfully.",
+                        ComposeMode.Draft =>
+                            "Your draft has been sent successfully.",
+
+                        _ =>
+                            "Your message has been sent successfully."
+                    };
+
+                    return RedirectToAction(nameof(Sent));
 
                 case MessageSendResult.ReceiverNotFound:
 
@@ -126,6 +213,11 @@ namespace Identity_Email_Case.Controllers
 
                     return Forbid();
 
+                case MessageSendResult.DraftNotFound:
+
+                    return NotFound();
+
+
                 case MessageSendResult.InvalidMessage:
 
                     ModelState.AddModelError(
@@ -145,7 +237,6 @@ namespace Identity_Email_Case.Controllers
 
             return View(model);
         }
-
 
 
         [HttpGet]
@@ -182,9 +273,6 @@ namespace Identity_Email_Case.Controllers
 
             return View(model);
         }
-
-
-
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -231,7 +319,6 @@ namespace Identity_Email_Case.Controllers
                 filter
             });
         }
-
 
 
         [HttpPost]
@@ -282,6 +369,184 @@ namespace Identity_Email_Case.Controllers
                 searchTerm,
                 filter
             });
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> Reply(int messageId)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var model = await _messageService
+                .PrepareReplyAsync(userId, messageId);
+
+            if (model == null)
+            {
+                return NotFound();
+            }
+
+            return View("Compose", model);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Forward(int messageId)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var model = await _messageService
+                .PrepareForwardAsync(userId, messageId);
+
+            if (model == null)
+            {
+                return NotFound();
+            }
+
+            return View("Compose", model);
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> Drafts(
+            string? searchTerm)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var model = await _draftService.GetDraftsAsync(
+                userId,
+                searchTerm);
+
+            return View(model);
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveDraft(
+            SaveDraftViewModel model)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                var composeModel = new ComposeMessageViewModel
+                {
+                    DraftId = model.DraftId,
+                    ReceiverEmail = model.ReceiverEmail ?? "",
+                    Subject = model.Subject ?? "",
+                    Body = model.Body ?? "",
+
+                    Mode = model.DraftId.HasValue
+                        ? ComposeMode.Draft
+                        : ComposeMode.New
+                };
+
+                return View("Compose", composeModel);
+            }
+
+            var draftId = await _draftService.SaveDraftAsync(
+                userId,
+                model);
+
+            if (!draftId.HasValue)
+            {
+                return NotFound();
+            }
+
+            TempData["SuccessMessage"] =
+                model.DraftId.HasValue
+                    ? "Your draft has been updated successfully."
+                    : "Your draft has been saved successfully.";
+
+            return RedirectToAction(
+                nameof(EditDraft),
+                new { draftId = draftId.Value });
+        }
+
+
+
+        [HttpGet]
+        public async Task<IActionResult> EditDraft(int draftId)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var draft = await _draftService.GetDraftAsync(
+                userId,
+                draftId);
+
+            if (draft == null)
+            {
+                return NotFound();
+            }
+
+            var model = new ComposeMessageViewModel
+            {
+                DraftId = draft.DraftId,
+
+                ReceiverEmail = draft.ReceiverEmail
+                    ?? string.Empty,
+
+                Subject = draft.Subject
+                    ?? string.Empty,
+
+                Body = draft.Body
+                    ?? string.Empty,
+
+                Mode = ComposeMode.Draft
+            };
+
+            return View("Compose", model);
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteDraft(int draftId)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var deleted = await _draftService.DeleteDraftAsync(
+                userId,
+                draftId);
+
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            TempData["SuccessMessage"] =
+                "Your draft has been discarded.";
+
+            return RedirectToAction(nameof(Drafts));
         }
 
 

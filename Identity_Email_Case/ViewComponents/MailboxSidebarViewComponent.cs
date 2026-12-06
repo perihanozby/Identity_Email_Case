@@ -24,6 +24,8 @@ namespace Identity_Email_Case.ViewComponents
 
         public async Task<IViewComponentResult> InvokeAsync()
         {
+            // Get current user
+
             var user = await _userManager
                 .GetUserAsync(HttpContext.User);
 
@@ -34,16 +36,57 @@ namespace Identity_Email_Case.ViewComponents
 
             var userId = user.Id;
 
-            var activeMessages = _context.MessageUserStates
+            // User message states
+
+            var userMessages = _context.MessageUserStates
                 .AsNoTracking()
+                .Where(x => x.UserId == userId);
+
+            // Active messages and drafts
+
+            var activeUserMessages = userMessages
                 .Where(x =>
-                    x.UserId == userId &&
                     !x.IsDeleted &&
+                    !x.IsPermanentlyDeleted);
+
+            // Active sent and received messages
+
+            var activeMessages = activeUserMessages
+                .Where(x => !x.Message.IsDraft);
+
+            // Inbox messages
+
+            var inboxMessages = activeMessages
+                .Where(x =>
+                    x.Message.ReceiverId == userId);
+
+            // Sent messages
+
+            var sentMessages = activeMessages
+                .Where(x =>
+                    x.Message.SenderId == userId);
+
+            // Starred messages
+
+            var starredMessages = activeMessages
+                .Where(x => x.IsStarred);
+
+            // Draft messages
+
+            var draftMessages = activeUserMessages
+                .Where(x =>
+                    x.Message.SenderId == userId &&
+                    x.Message.IsDraft);
+
+            // Trash messages
+
+            var trashMessages = userMessages
+                .Where(x =>
+                    x.IsDeleted &&
                     !x.IsPermanentlyDeleted &&
                     !x.Message.IsDraft);
 
-            var inboxMessages = activeMessages
-                .Where(x => x.Message.ReceiverId == userId);
+            // Sidebar ViewModel
 
             var model = new MailboxSidebarViewModel
             {
@@ -53,28 +96,23 @@ namespace Identity_Email_Case.ViewComponents
 
                 ImageUrl = user.ImageUrl,
 
-                InboxCount = await inboxMessages.CountAsync(),
+                InboxCount = await inboxMessages
+                    .CountAsync(),
 
                 UnreadCount = await inboxMessages
                     .CountAsync(x => !x.IsRead),
 
-                SentCount = await activeMessages
-                    .CountAsync(x =>
-                        x.Message.SenderId == userId),
+                SentCount = await sentMessages
+                    .CountAsync(),
 
-                StarredCount = await activeMessages
-                    .CountAsync(x => x.IsStarred),
+                StarredCount = await starredMessages
+                    .CountAsync(),
 
-                DraftCount = await _context.Messages
-                    .CountAsync(x =>
-                        x.SenderId == userId &&
-                        x.IsDraft),
+                DraftCount = await draftMessages
+                    .CountAsync(),
 
-                TrashCount = await _context.MessageUserStates
-                    .CountAsync(x =>
-                        x.UserId == userId &&
-                        x.IsDeleted &&
-                        !x.IsPermanentlyDeleted),
+                TrashCount = await trashMessages
+                    .CountAsync(),
 
                 Categories = await _context.Categories
                     .AsNoTracking()

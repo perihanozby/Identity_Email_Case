@@ -37,5 +37,9 @@ namespace Identity_Email_Case.Services.Abstract
             string userId,
             int messageId);
 
+        Task<MessageSendResult> SendDraftAsync(
+    string userId,
+    ComposeMessageViewModel model);
+
     }
 }

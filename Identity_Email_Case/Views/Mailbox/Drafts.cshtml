@@ -1,0 +1,214 @@
+﻿
+@model Identity_Email_Case.ViewModels.DraftListViewModel
+
+@{
+    Layout = "~/Views/Shared/_MailboxLayout.cshtml";
+    ViewData["Title"] = "Drafts";
+}
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show"
+         role="alert">
+
+        @successMessage
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+
+    </div>
+}
+
+<div class="postiva-drafts-page">
+
+    <div class="postiva-drafts-header">
+
+        <div>
+            <h1>Drafts</h1>
+            <p>Continue working on your unsent messages.</p>
+        </div>
+
+        <a asp-controller="Mailbox"
+           asp-action="Compose"
+           class="send-message-button">
+
+            <span class="material-symbols-outlined">
+                add
+            </span>
+
+            New Message
+
+        </a>
+
+    </div>
+
+    <div class="postiva-drafts-card">
+
+        <form asp-controller="Mailbox"
+              asp-action="Drafts"
+              method="get"
+              class="postiva-search-form">
+
+            <span class="material-symbols-outlined">
+                search
+            </span>
+
+            <input type="search"
+                   name="searchTerm"
+                   value="@Model.SearchTerm"
+                   placeholder="Search drafts..."
+                   maxlength="200" />
+
+            <button type="submit">
+                <span class="material-symbols-outlined">
+                    arrow_forward
+                </span>
+            </button>
+
+        </form>
+
+        <div class="postiva-result-count">
+
+            @Model.TotalCount
+            @(Model.TotalCount == 1 ? "draft" : "drafts")
+
+        </div>
+
+        @if (!Model.Drafts.Any())
+        {
+            <div class="postiva-draft-empty">
+
+                <span class="material-symbols-outlined">
+                    draft
+                </span>
+
+                <h2>
+                    @(string.IsNullOrWhiteSpace(Model.SearchTerm)
+                        ? "No drafts yet"
+                        : "No drafts found")
+                </h2>
+
+                <p>
+                    @(string.IsNullOrWhiteSpace(Model.SearchTerm)
+                        ? "Your saved drafts will appear here."
+                        : "Try a different search term.")
+                </p>
+
+                @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+                {
+                    <a asp-action="Drafts">
+                        Clear search
+                    </a>
+                }
+
+            </div>
+        }
+        else
+        {
+            @foreach (var draft in Model.Drafts)
+            {
+                <div class="postiva-draft-row">
+
+                    <a asp-controller="Mailbox"
+                       asp-action="EditDraft"
+                       asp-route-draftId="@draft.MessageId"
+                       class="postiva-draft-link">
+
+                        <div class="postiva-draft-icon">
+
+                            <span class="material-symbols-outlined">
+                                draft
+                            </span>
+
+                        </div>
+
+                        <div class="postiva-draft-content">
+
+                            <div class="postiva-draft-top">
+
+                                <span class="postiva-draft-label">
+                                    Draft
+                                </span>
+
+                                <span class="postiva-draft-recipient">
+
+                                    @(string.IsNullOrWhiteSpace(
+                                        draft.ReceiverEmail)
+                                        ? "(No recipient)"
+                                        : draft.ReceiverEmail)
+
+                                </span>
+
+                            </div>
+
+                            <div class="postiva-draft-subject">
+
+                                @(string.IsNullOrWhiteSpace(
+                                    draft.Subject)
+                                    ? "(No subject)"
+                                    : draft.Subject)
+
+                            </div>
+
+                            <div class="postiva-draft-preview">
+
+                                @(string.IsNullOrWhiteSpace(
+                                    draft.Preview)
+                                    ? "(Empty message)"
+                                    : draft.Preview)
+
+                            </div>
+
+                        </div>
+
+                        @if (draft.UpdatedDate.HasValue)
+                        {
+                            <time class="postiva-message-date"
+                                  datetime="@DateTime.SpecifyKind(
+                                      draft.UpdatedDate.Value,
+                                      DateTimeKind.Utc).ToString("O")">
+
+                                @draft.UpdatedDate.Value
+                                    .ToString("dd MMM HH:mm")
+
+                            </time>
+                        }
+
+                    </a>
+
+                    <form asp-controller="Mailbox"
+                          asp-action="DeleteDraft"
+                          method="post"
+                          onsubmit="return confirm('Permanently discard this draft?');">
+
+                        <input type="hidden"
+                               name="draftId"
+                               value="@draft.MessageId" />
+
+                        <button type="submit"
+                                class="postiva-draft-delete"
+                                title="Discard draft"
+                                aria-label="Discard draft">
+
+                            <span class="material-symbols-outlined">
+                                delete
+                            </span>
+
+                        </button>
+
+                    </form>
+
+                </div>
+            }
+        }
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/mailbox.js"
+            asp-append-version="true"></script>
+}

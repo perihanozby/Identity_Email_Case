@@ -31,5 +31,6 @@ namespace Identity_Email_Case.ViewModels
             = ComposeMode.New;
 
         public int? OriginalMessageId { get; set; }
+        public int? DraftId { get; set; }
     }
 }

@@ -13,6 +13,9 @@
         public string? ReceiverId { get; set; } 
         public AppUser? Receiver { get; set; } 
 
-        public bool IsDraft { get; set; } 
+        public bool IsDraft { get; set; }
+        public string? DraftReceiverEmail { get; set; }
+
+        public DateTime? DraftUpdatedDate { get; set; }
     }
 }

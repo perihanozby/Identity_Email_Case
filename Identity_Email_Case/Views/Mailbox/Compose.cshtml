@@ -1,48 +1,152 @@
 ﻿
+@using Identity_Email_Case.Enums
 @model Identity_Email_Case.ViewModels.ComposeMessageViewModel
 
 @{
     Layout = "~/Views/Shared/_MailboxLayout.cshtml";
-    ViewData["Title"] = "Compose";
+
+    var pageTitle = Model.Mode switch
+    {
+        ComposeMode.Reply => "Reply to Message",
+        ComposeMode.Forward => "Forward Message",
+        ComposeMode.Draft => "Edit Draft",
+        _ => "Compose Message"
+    };
+
+    var pageDescription = Model.Mode switch
+    {
+        ComposeMode.Reply =>
+            "Write a reply to the original message.",
+
+        ComposeMode.Forward =>
+            "Forward this message to another Postiva user.",
+
+        ComposeMode.Draft =>
+            "Continue working on your saved message.",
+
+        _ =>
+            "Create and send a new message."
+    };
+
+    var cardTitle = Model.Mode switch
+    {
+        ComposeMode.Reply => "Reply",
+        ComposeMode.Forward => "Forward",
+        ComposeMode.Draft => "Edit Draft",
+        _ => "New Message"
+    };
+
+    var cardIcon = Model.Mode switch
+    {
+        ComposeMode.Reply => "reply",
+        ComposeMode.Forward => "forward",
+        ComposeMode.Draft => "draft",
+        _ => "edit_square"
+    };
+
+    var buttonText = Model.Mode switch
+    {
+        ComposeMode.Reply => "Send Reply",
+        ComposeMode.Forward => "Forward Message",
+        ComposeMode.Draft => "Send Draft",
+        _ => "Send Message"
+    };
+
+    var buttonIcon = Model.Mode switch
+    {
+        ComposeMode.Reply => "reply",
+        ComposeMode.Forward => "forward",
+        _ => "send"
+    };
+
+    var sendingText = Model.Mode switch
+    {
+        ComposeMode.Reply => "Sending reply...",
+        ComposeMode.Forward => "Forwarding...",
+        ComposeMode.Draft => "Sending draft...",
+        _ => "Sending message..."
+    };
+
+    var isReply = Model.Mode == ComposeMode.Reply;
+
+    var isForward = Model.Mode == ComposeMode.Forward;
+
+    var isDraft = Model.Mode == ComposeMode.Draft;
+
+    var backAction = isDraft ? "Drafts" : "Inbox";
+
+    var backText = isDraft
+        ? "Back to Drafts"
+        : "Back to Inbox";
+
+    ViewData["Title"] = pageTitle;
 }
 
 <div class="compose-page">
 
+    <!-- Page Heading -->
+
     <div class="compose-page-heading">
 
         <div>
-            <h1>Compose</h1>
-            <p>Create and send a new message.</p>
+
+            <h1>@pageTitle</h1>
+
+            <p>@pageDescription</p>
+
         </div>
 
         <a asp-controller="Mailbox"
-           asp-action="Inbox"
+           asp-action="@backAction"
            class="back-to-inbox">
 
             <span class="material-symbols-outlined">
                 arrow_back
             </span>
 
-            Back to Inbox
+            @backText
 
         </a>
 
     </div>
 
+    <!-- Success Message -->
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            @successMessage
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+    <!-- Compose Card -->
+
     <div class="compose-card">
+
+        <!-- Card Header -->
 
         <div class="compose-card-header">
 
             <span class="material-symbols-outlined">
-                edit_square
+                @cardIcon
             </span>
 
-            <h2>New Message</h2>
+            <h2>@cardTitle</h2>
 
             <a asp-controller="Mailbox"
-               asp-action="Inbox"
+               asp-action="@backAction"
                class="compose-close"
-               aria-label="Close compose">
+               aria-label="Close compose"
+               title="Close compose">
 
                 <span class="material-symbols-outlined">
                     close
@@ -52,16 +156,102 @@
 
         </div>
 
+        <!-- Compose Form -->
+
         <form asp-controller="Mailbox"
               asp-action="Compose"
               method="post"
               id="composeForm">
 
+            <!-- Hidden Fields -->
+
+            <input type="hidden" asp-for="Mode" />
+
+            <input type="hidden" asp-for="OriginalMessageId" />
+
+            <input type="hidden" asp-for="DraftId" />
+
             <div class="compose-card-body">
+
+                <!-- Validation Summary -->
 
                 <div asp-validation-summary="ModelOnly"
                      class="compose-validation">
                 </div>
+
+                <!-- Reply Information -->
+
+                @if (isReply)
+                {
+                    <div class="compose-mode-information">
+
+                        <span class="material-symbols-outlined">
+                            reply
+                        </span>
+
+                        <div>
+
+                            <strong>Replying to a message</strong>
+
+                            <p>
+                                Your reply will be sent to the
+                                original message participant.
+                            </p>
+
+                        </div>
+
+                    </div>
+                }
+
+                <!-- Forward Information -->
+
+                @if (isForward)
+                {
+                    <div class="compose-mode-information">
+
+                        <span class="material-symbols-outlined">
+                            forward
+                        </span>
+
+                        <div>
+
+                            <strong>Forwarding a message</strong>
+
+                            <p>
+                                Enter a recipient to forward
+                                the original message.
+                            </p>
+
+                        </div>
+
+                    </div>
+                }
+
+                <!-- Draft Information -->
+
+                @if (isDraft)
+                {
+                    <div class="compose-mode-information">
+
+                        <span class="material-symbols-outlined">
+                            draft
+                        </span>
+
+                        <div>
+
+                            <strong>Editing a saved draft</strong>
+
+                            <p>
+                                This message has not been sent yet.
+                                You can update it or send it when ready.
+                            </p>
+
+                        </div>
+
+                    </div>
+                }
+
+                <!-- Recipient Field -->
 
                 <div class="compose-field">
 
@@ -69,11 +259,22 @@
 
                     <div class="compose-field-content">
 
-                        <input asp-for="ReceiverEmail"
-                               type="email"
-                               placeholder="Enter recipient's email address"
-                               autocomplete="off"
-                               maxlength="256" />
+                        @if (isReply)
+                        {
+                            <input asp-for="ReceiverEmail"
+                                   class="form-control compose-recipient-locked"
+                                   readonly
+                                   maxlength="256"
+                                   autocomplete="off" />
+                        }
+                        else
+                        {
+                            <input asp-for="ReceiverEmail"
+                                   class="form-control"
+                                   placeholder="Enter recipient email"
+                                   maxlength="256"
+                                   autocomplete="off" />
+                        }
 
                         <span asp-validation-for="ReceiverEmail"
                               class="compose-validation">
@@ -83,6 +284,8 @@
 
                 </div>
 
+                <!-- Subject Field -->
+
                 <div class="compose-field">
 
                     <label asp-for="Subject"></label>
@@ -90,8 +293,10 @@
                     <div class="compose-field-content">
 
                         <input asp-for="Subject"
+                               class="form-control"
                                placeholder="Enter message subject"
-                               maxlength="200" />
+                               maxlength="200"
+                               autocomplete="off" />
 
                         <span asp-validation-for="Subject"
                               class="compose-validation">
@@ -100,6 +305,8 @@
                     </div>
 
                 </div>
+
+                <!-- Message Body -->
 
                 <div class="compose-editor">
 
@@ -110,61 +317,122 @@
                     <textarea asp-for="Body"
                               placeholder="Write your message here..."
                               maxlength="20000"
-                              rows="12">
-                    </textarea>
+                              rows="12"></textarea>
 
                     <span asp-validation-for="Body"
                           class="compose-validation">
                     </span>
 
+                    <!-- Character Counter -->
+
                     <div class="compose-character-count">
+
                         <span id="characterCount">0</span>
                         / 20000 characters
+
                     </div>
 
                 </div>
 
             </div>
 
+            <!-- Compose Footer -->
+
             <div class="compose-card-footer">
 
+                <!-- Send Button -->
+
                 <button type="submit"
+                        id="sendButton"
                         class="send-message-button"
-                        id="sendButton">
+                        data-sending-text="@sendingText">
 
                     <span class="material-symbols-outlined">
-                        send
+                        @buttonIcon
                     </span>
 
-                    <span>Send Message</span>
+                    <span id="sendButtonText">
+                        @buttonText
+                    </span>
 
                 </button>
 
-                <button type="button"
-                        class="save-draft-button"
-                        disabled>
+                <!-- Save Draft Button -->
 
-                    Save Draft
+                <button type="submit"
+                        id="saveDraftButton"
+                        asp-controller="Mailbox"
+                        asp-action="SaveDraft"
+                        formnovalidate
+                        class="save-draft-button cancel">
+
+                    <span class="material-symbols-outlined">
+                        save
+                    </span>
+
+                    <span id="saveDraftButtonText">
+
+                        @(isDraft ? "Update Draft" : "Save Draft")
+
+                    </span>
 
                 </button>
 
-                <a asp-controller="Mailbox"
-                   asp-action="Inbox"
-                   class="discard-button"
-                   title="Discard message"
-                   aria-label="Discard message">
+                <!-- Discard Button -->
 
-                    <span class="material-symbols-outlined">
-                        delete
-                    </span>
+                @if (isDraft)
+                {
+                    <button type="submit"
+                            form="deleteDraftForm"
+                            class="discard-button"
+                            title="Discard draft"
+                            aria-label="Discard draft">
 
-                </a>
+                        <span class="material-symbols-outlined">
+                            delete
+                        </span>
+
+                    </button>
+                }
+                else
+                {
+                    <a asp-controller="Mailbox"
+                       asp-action="Inbox"
+                       class="discard-button"
+                       title="Discard message"
+                       aria-label="Discard message">
+
+                        <span class="material-symbols-outlined">
+                            delete
+                        </span>
+
+                    </a>
+                }
 
             </div>
 
         </form>
 
+        <!-- Delete Draft Form -->
+
+        @if (isDraft)
+        {
+            <form id="deleteDraftForm"
+                  asp-controller="Mailbox"
+                  asp-action="DeleteDraft"
+                  method="post"
+                  onsubmit="return confirm('Permanently discard this draft?');">
+
+                <input type="hidden"
+                       name="draftId"
+                       value="@Model.DraftId" />
+
+            </form>
+        }
+
     </div>
+
+    <!-- Compose Information -->
 
     <div class="compose-information">
 
@@ -184,45 +452,164 @@
 
     <script>
 
-        const bodyInput = document.getElementById("Body");
+        document.addEventListener("DOMContentLoaded", function () {
 
-        const characterCount =
-            document.getElementById("characterCount");
+            const form =
+                document.getElementById("composeForm");
 
-        const composeForm =
-            document.getElementById("composeForm");
+            const editor =
+                document.getElementById("Body");
 
-        const sendButton =
-            document.getElementById("sendButton");
+            const characterCount =
+                document.getElementById("characterCount");
 
-        function updateCharacterCount() {
+            const sendButton =
+                document.getElementById("sendButton");
 
-            characterCount.textContent =
-                bodyInput.value.length;
+            const sendButtonText =
+                document.getElementById("sendButtonText");
 
-        }
+            const saveDraftButton =
+                document.getElementById("saveDraftButton");
 
-        bodyInput.addEventListener(
-            "input",
-            updateCharacterCount
-        );
+            const saveDraftButtonText =
+                document.getElementById("saveDraftButtonText");
 
-        updateCharacterCount();
+            let isSubmitting = false;
 
-        composeForm.addEventListener("submit", function (event) {
+            // Character Counter
 
-            if (event.defaultPrevented ||
-                !$(composeForm).valid()) {
-                return;
+            function updateCharacterCount() {
+
+                if (editor && characterCount) {
+
+                    characterCount.textContent =
+                        editor.value.length;
+                }
             }
 
-            sendButton.disabled = true;
+            if (editor) {
 
-            sendButton.querySelector("span:last-child")
-                .textContent = "Sending...";
+                editor.addEventListener(
+                    "input",
+                    updateCharacterCount
+                );
+
+                updateCharacterCount();
+            }
+
+            // Form Submission
+
+            if (form) {
+
+                form.addEventListener("submit", function (event) {
+
+                    if (event.defaultPrevented) {
+                        return;
+                    }
+
+                    if (isSubmitting) {
+
+                        event.preventDefault();
+
+                        return;
+                    }
+
+                    const submitter = event.submitter;
+
+                    const isSavingDraft =
+                        submitter === saveDraftButton;
+
+                    // Save Draft Submission
+
+                    if (isSavingDraft) {
+
+                        isSubmitting = true;
+
+                        if (saveDraftButtonText) {
+
+                            saveDraftButtonText.textContent =
+                                "Saving draft...";
+                        }
+
+                        if (sendButton) {
+
+                            sendButton.disabled = true;
+                        }
+
+                        return;
+                    }
+
+                    // Normal Message Validation
+
+                    if (window.jQuery &&
+                        typeof $(form).valid === "function" &&
+                        !$(form).valid()) {
+
+                        event.preventDefault();
+
+                        return;
+                    }
+
+                    // Send Message Submission
+
+                    isSubmitting = true;
+
+                    if (sendButtonText && sendButton) {
+
+                        sendButtonText.textContent =
+                            sendButton.dataset.sendingText ||
+                            "Sending...";
+                    }
+
+                    if (sendButton) {
+
+                        sendButton.disabled = true;
+                    }
+
+                    if (saveDraftButton) {
+
+                        saveDraftButton.disabled = true;
+                    }
+
+                });
+            }
+
+            // Reset Buttons When Returning With Browser Back
+
+            window.addEventListener("pageshow", function (event) {
+
+                if (event.persisted) {
+
+                    isSubmitting = false;
+
+                    if (sendButton) {
+
+                        sendButton.disabled = false;
+                    }
+
+                    if (saveDraftButton) {
+
+                        saveDraftButton.disabled = false;
+                    }
+
+                    if (sendButtonText) {
+
+                        sendButtonText.textContent =
+                            "@buttonText";
+                    }
+
+                    if (saveDraftButtonText) {
+
+                        saveDraftButtonText.textContent =
+                            "@(isDraft ? "Update Draft" : "Save Draft")";
+                    }
+
+                    updateCharacterCount();
+                }
+            });
 
         });
 
     </script>
-
 }

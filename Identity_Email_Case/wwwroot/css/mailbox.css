@@ -1417,3 +1417,278 @@ button.postiva-message-item {
         font-size: 13px;
     }
 }
+
+
+/* Reply and Forward */
+
+a.postiva-detail-secondary {
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .2s, border-color .2s;
+}
+
+    a.postiva-detail-secondary:hover {
+        background: #EEF0FF;
+        border-color: #B8C4FF;
+        color: #3448A5;
+    }
+
+.compose-mode-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 15px 18px;
+    background: #EEF0FF;
+    border: 1px solid #D9DFFF;
+    border-radius: 8px;
+    color: #3448A5;
+}
+
+    .compose-mode-information
+    .material-symbols-outlined {
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .compose-mode-information strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .compose-mode-information p {
+        margin: 5px 0 0;
+        font-size: 12px;
+        line-height: 1.6;
+        color: #4B505B;
+    }
+
+.compose-recipient-locked[readonly] {
+    background-color: #F5F6FA;
+    color: #4B505B;
+    cursor: default;
+}
+
+.compose-editor {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+
+    .compose-mode-information {
+        padding: 12px;
+    }
+
+        .compose-mode-information p {
+            font-size: 11px;
+        }
+}
+
+/* =========================
+   Drafts Page
+   ========================= */
+
+.postiva-drafts-page {
+    padding: 30px;
+    min-height: calc(100dvh - 65px);
+    background: #F5F6FA;
+}
+
+.postiva-drafts-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+    .postiva-drafts-header h1 {
+        font-size: 26px;
+        font-weight: 700;
+        color: #19213D;
+        margin: 0 0 6px;
+    }
+
+    .postiva-drafts-header p {
+        font-size: 13px;
+        color: #757683;
+        margin: 0;
+    }
+
+    .postiva-drafts-header a {
+        text-decoration: none;
+    }
+
+.postiva-drafts-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E5EF;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+    .postiva-drafts-card .postiva-search-form {
+        margin: 20px;
+        max-width: 440px;
+    }
+
+.postiva-draft-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px;
+    border-top: 1px solid #E2E5EF;
+    transition: background-color .2s;
+}
+
+    .postiva-draft-row:hover {
+        background: #F7F8FC;
+    }
+
+.postiva-draft-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.postiva-draft-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #EEF0FF;
+    color: #3448A5;
+    flex-shrink: 0;
+}
+
+.postiva-draft-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.postiva-draft-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+}
+
+.postiva-draft-label {
+    color: #BA1A1A;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.postiva-draft-recipient {
+    color: #757683;
+    font-size: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.postiva-draft-subject {
+    color: #19213D;
+    font-size: 14px;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.postiva-draft-preview {
+    color: #757683;
+    font-size: 12px;
+    margin-top: 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.postiva-draft-delete {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #757683;
+    cursor: pointer;
+}
+
+    .postiva-draft-delete:hover {
+        background: #FCE8E8;
+        color: #BA1A1A;
+    }
+
+.postiva-draft-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 340px;
+    padding: 30px;
+    text-align: center;
+}
+
+    .postiva-draft-empty .material-symbols-outlined {
+        font-size: 48px;
+        color: #8EA0FD;
+        margin-bottom: 16px;
+    }
+
+    .postiva-draft-empty h2 {
+        font-size: 19px;
+        color: #19213D;
+    }
+
+    .postiva-draft-empty p {
+        font-size: 13px;
+        color: #757683;
+    }
+
+.save-draft-button {
+    cursor: pointer;
+    opacity: 1;
+}
+
+    .save-draft-button:hover {
+        background: #EEF0FF;
+        color: #3448A5;
+    }
+
+@media (max-width: 768px) {
+
+    .postiva-drafts-page {
+        padding: 16px;
+    }
+
+    .postiva-drafts-header {
+        flex-wrap: wrap;
+    }
+
+    .postiva-draft-row {
+        padding: 14px 12px;
+    }
+
+    .postiva-draft-icon {
+        display: none;
+    }
+
+    .postiva-draft-link {
+        flex-wrap: wrap;
+    }
+
+    .postiva-draft-content {
+        flex-basis: 100%;
+    }
+}
