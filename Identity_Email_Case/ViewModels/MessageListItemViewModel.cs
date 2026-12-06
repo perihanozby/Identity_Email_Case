@@ -1,5 +1,4 @@
-﻿
-namespace Identity_Email_Case.ViewModels
+﻿namespace Identity_Email_Case.ViewModels
 {
     public class MessageListItemViewModel
     {
@@ -29,10 +28,16 @@ namespace Identity_Email_Case.ViewModels
 
         public bool IsSender { get; set; }
 
-        // Trash Properties
-
         public bool IsDeleted { get; set; }
 
         public DateTime? DeletedDate { get; set; }
+
+        // Categories
+
+        public List<MessageCategoryViewModel> Categories
+        {
+            get;
+            set;
+        } = new();
     }
 }

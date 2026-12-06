@@ -62,6 +62,7 @@ builder.Services.AddScoped<IVerificationCodeService, VerificationCodeService>();
 builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
 builder.Services.AddScoped<IMessageService, MessageService>();
 builder.Services.AddScoped<IDraftService, DraftService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.Configure<VerificationCodeSettings>(builder.Configuration.GetSection("VerificationCodeSettings"));
 

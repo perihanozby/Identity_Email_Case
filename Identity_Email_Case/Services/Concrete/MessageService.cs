@@ -192,12 +192,14 @@ namespace Identity_Email_Case.Services.Concrete
             {
                 "unread" when
                     folderName == "Inbox" ||
-                    folderName == "Starred"
+                    folderName == "Starred" ||
+                    folderName == "Category"
                         => "unread",
 
                 "starred" when
                     folderName == "Inbox" ||
-                    folderName == "Sent"
+                    folderName == "Sent" ||
+                    folderName == "Category"
                         => "starred",
 
                 _ => "all"
@@ -322,7 +324,31 @@ namespace Identity_Email_Case.Services.Concrete
 
                     IsDeleted = x.IsDeleted,
 
-                    DeletedDate = x.DeletedDate
+                    DeletedDate = x.DeletedDate,
+
+                    // Category Labels
+
+                    Categories = _context.MessageCategories
+
+                        .Where(mc =>
+                            mc.MessageUserStateId ==
+                                x.MessageUserStateId)
+
+                        .OrderBy(mc => mc.CategoryId)
+
+                        .Select(mc => new MessageCategoryViewModel
+                        {
+                            CategoryId = mc.CategoryId,
+
+                            CategoryName =
+                                mc.Category.CategoryName,
+
+                            Color = mc.Category.Color,
+
+                            IsAssigned = true
+                        })
+
+                        .ToList()
                 })
 
                 .ToListAsync();
@@ -342,23 +368,18 @@ namespace Identity_Email_Case.Services.Concrete
         }
 
 
-
         public async Task<MessageDetailViewModel?> GetMessageDetailAsync(
             string userId,
             int messageId)
         {
-            return await _context.MessageUserStates
+            var message = await GetOwnedMessageStates(userId)
+
                 .AsNoTracking()
+
                 .Where(x =>
-                    x.UserId == userId &&
                     x.MessageId == messageId &&
-                    !x.IsDeleted &&
-                    !x.IsPermanentlyDeleted &&
-                    !x.Message.IsDraft &&
-                    (
-                        x.Message.SenderId == userId ||
-                        x.Message.ReceiverId == userId
-                    ))
+                    !x.IsDeleted)
+
                 .Select(x => new MessageDetailViewModel
                 {
                     MessageId = x.MessageId,
@@ -375,18 +396,24 @@ namespace Identity_Email_Case.Services.Concrete
 
                     ReceiverName =
                         x.Message.Receiver != null
+
                             ? x.Message.Receiver.Name + " " +
                               x.Message.Receiver.Surname
+
                             : string.Empty,
 
                     ReceiverEmail =
                         x.Message.Receiver != null
+
                             ? x.Message.Receiver.Email ?? string.Empty
+
                             : string.Empty,
 
                     ReceiverImageUrl =
                         x.Message.Receiver != null
+
                             ? x.Message.Receiver.ImageUrl
+
                             : null,
 
                     Subject = x.Message.Subject,
@@ -399,12 +426,76 @@ namespace Identity_Email_Case.Services.Concrete
 
                     IsStarred = x.IsStarred,
 
-                    IsSender = x.Message.SenderId == userId
+                    IsSender = x.Message.SenderId == userId,
+
+                    IsDeleted = x.IsDeleted,
+
+                    DeletedDate = x.DeletedDate,
+
+                    Categories = _context.MessageCategories
+
+                        .Where(mc =>
+                            mc.MessageUserStateId ==
+                                x.MessageUserStateId)
+
+                        .OrderBy(mc => mc.CategoryId)
+
+                        .Select(mc => new MessageCategoryViewModel
+                        {
+                            CategoryId = mc.CategoryId,
+
+                            CategoryName =
+                                mc.Category.CategoryName,
+
+                            Color = mc.Category.Color,
+
+                            IsAssigned = true
+                        })
+
+                        .ToList()
                 })
+
                 .FirstOrDefaultAsync();
+
+            if (message == null)
+            {
+                return null;
+            }
+
+            var assignedCategoryIds = message.Categories
+
+                .Select(x => x.CategoryId)
+
+                .ToHashSet();
+
+            message.AvailableCategories =
+                await _context.Categories
+
+                    .AsNoTracking()
+
+                    .OrderBy(x => x.CategoryId)
+
+                    .Select(x => new MessageCategoryViewModel
+                    {
+                        CategoryId = x.CategoryId,
+
+                        CategoryName = x.CategoryName,
+
+                        Color = x.Color
+                    })
+
+                    .ToListAsync();
+
+            foreach (var category in message.AvailableCategories)
+            {
+                category.IsAssigned =
+                    assignedCategoryIds.Contains(
+                        category.CategoryId);
+            }
+
+            return message;
         }
-
-
+      
 
         public async Task<bool> SetReadStatusAsync(
             string userId,
@@ -931,10 +1022,89 @@ namespace Identity_Email_Case.Services.Concrete
 
                     IsDeleted = x.IsDeleted,
 
-                    DeletedDate = x.DeletedDate
+                    DeletedDate = x.DeletedDate,
+
+                    Categories = _context.MessageCategories
+
+                        .Where(mc =>
+                            mc.MessageUserStateId ==
+                                x.MessageUserStateId)
+
+                        .OrderBy(mc => mc.CategoryId)
+
+                        .Select(mc => new MessageCategoryViewModel
+                        {
+                            CategoryId = mc.CategoryId,
+
+                            CategoryName =
+                                mc.Category.CategoryName,
+
+                            Color = mc.Category.Color,
+
+                            IsAssigned = true
+                        })
+
+                        .ToList()
                 })
 
                 .FirstOrDefaultAsync();
+        }
+
+        public async Task<MailboxListViewModel?> GetCategoryMessagesAsync(
+    string userId,
+    int categoryId,
+    string? searchTerm,
+    string? filter)
+        {
+            var category = await _context.Categories
+
+                .AsNoTracking()
+
+                .Where(x => x.CategoryId == categoryId)
+
+                .Select(x => new
+                {
+                    x.CategoryId,
+
+                    x.CategoryName,
+
+                    x.Color
+                })
+
+                .FirstOrDefaultAsync();
+
+            if (category == null)
+            {
+                return null;
+            }
+
+            var query = GetOwnedMessageStates(userId)
+
+                .AsNoTracking()
+
+                .Where(x =>
+                    !x.IsDeleted &&
+
+                    _context.MessageCategories.Any(mc =>
+
+                        mc.MessageUserStateId ==
+                            x.MessageUserStateId &&
+
+                        mc.CategoryId == categoryId));
+
+            var model = await BuildMailboxListAsync(
+                query,
+                "Category",
+                searchTerm,
+                filter);
+
+            model.CategoryId = category.CategoryId;
+
+            model.CategoryName = category.CategoryName;
+
+            model.CategoryColor = category.Color;
+
+            return model;
         }
 
 

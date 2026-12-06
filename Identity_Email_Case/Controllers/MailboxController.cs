@@ -13,16 +13,25 @@ namespace Identity_Email_Case.Controllers
     public class MailboxController : Controller
     {
         private readonly IMessageService _messageService;
+
         private readonly IDraftService _draftService;
+
+        private readonly ICategoryService _categoryService;
+
         private readonly UserManager<AppUser> _userManager;
 
         public MailboxController(
             IMessageService messageService,
             IDraftService draftService,
+            ICategoryService categoryService,
             UserManager<AppUser> userManager)
         {
             _messageService = messageService;
+
             _draftService = draftService;
+
+            _categoryService = categoryService;
+
             _userManager = userManager;
         }
 
@@ -278,10 +287,11 @@ namespace Identity_Email_Case.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> OpenMessage(
-            int messageId,
-            string? folder,
-            string? searchTerm,
-            string? filter)
+     int messageId,
+     string? folder,
+     string? searchTerm,
+     string? filter,
+     int? categoryId = null)
         {
             var userId = _userManager.GetUserId(User);
 
@@ -291,9 +301,7 @@ namespace Identity_Email_Case.Controllers
             }
 
             var detail = await _messageService
-                .GetMessageDetailAsync(
-                    userId,
-                    messageId);
+                .GetMessageDetailAsync(userId, messageId);
 
             if (detail == null)
             {
@@ -302,10 +310,13 @@ namespace Identity_Email_Case.Controllers
 
             var actionName = ResolveMailboxAction(
                 folder,
-                detail);
+                detail,
+                categoryId);
 
-            if (actionName == nameof(Starred) &&
-                !detail.IsStarred)
+            if (!IsValidMailboxFolder(
+                actionName,
+                detail,
+                categoryId))
             {
                 return NotFound();
             }
@@ -329,22 +340,30 @@ namespace Identity_Email_Case.Controllers
                 new
                 {
                     messageId,
+
                     searchTerm,
-                    filter
+
+                    filter,
+
+                    categoryId = actionName == nameof(Category)
+
+                        ? categoryId
+
+                        : null
                 });
         }
-
 
 
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SetReadStatus(
-            int messageId,
-            bool isRead,
-            string? folder,
-            string? searchTerm,
-            string? filter)
+     int messageId,
+     bool isRead,
+     string? folder,
+     string? searchTerm,
+     string? filter,
+     int? categoryId = null)
         {
             var userId = _userManager.GetUserId(User);
 
@@ -354,9 +373,7 @@ namespace Identity_Email_Case.Controllers
             }
 
             var detail = await _messageService
-                .GetMessageDetailAsync(
-                    userId,
-                    messageId);
+                .GetMessageDetailAsync(userId, messageId);
 
             if (detail == null)
             {
@@ -365,10 +382,13 @@ namespace Identity_Email_Case.Controllers
 
             var actionName = ResolveMailboxAction(
                 folder,
-                detail);
+                detail,
+                categoryId);
 
-            if (actionName == nameof(Starred) &&
-                !detail.IsStarred)
+            if (!IsValidMailboxFolder(
+                actionName,
+                detail,
+                categoryId))
             {
                 return NotFound();
             }
@@ -395,8 +415,16 @@ namespace Identity_Email_Case.Controllers
                 new
                 {
                     messageId,
+
                     searchTerm,
-                    filter
+
+                    filter,
+
+                    categoryId = actionName == nameof(Category)
+
+                        ? categoryId
+
+                        : null
                 });
         }
 
@@ -624,12 +652,13 @@ namespace Identity_Email_Case.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SetStarredStatus(
-            int messageId,
-            bool isStarred,
-            string? folder,
-            string? searchTerm,
-            string? filter,
-            int? selectedMessageId = null)
+        int messageId,
+        bool isStarred,
+        string? folder,
+        string? searchTerm,
+        string? filter,
+        int? selectedMessageId = null,
+        int? categoryId = null)
         {
             var userId = _userManager.GetUserId(User);
 
@@ -639,11 +668,22 @@ namespace Identity_Email_Case.Controllers
             }
 
             var detail = await _messageService
-                .GetMessageDetailAsync(
-                    userId,
-                    messageId);
+                .GetMessageDetailAsync(userId, messageId);
 
             if (detail == null)
+            {
+                return NotFound();
+            }
+
+            var actionName = ResolveMailboxAction(
+                folder,
+                detail,
+                categoryId);
+
+            if (!IsValidMailboxFolder(
+                actionName,
+                detail,
+                categoryId))
             {
                 return NotFound();
             }
@@ -659,14 +699,10 @@ namespace Identity_Email_Case.Controllers
                 return NotFound();
             }
 
-            var actionName = ResolveMailboxAction(
-                folder,
-                detail);
-
-            // Yıldızı kaldırılan mesaj Starred klasöründen çıkar.
-
             if (actionName == nameof(Starred) &&
+
                 !isStarred &&
+
                 selectedMessageId == messageId)
             {
                 selectedMessageId = null;
@@ -683,8 +719,16 @@ namespace Identity_Email_Case.Controllers
                 new
                 {
                     messageId = selectedMessageId,
+
                     searchTerm,
-                    filter
+
+                    filter,
+
+                    categoryId = actionName == nameof(Category)
+
+                        ? categoryId
+
+                        : null
                 });
         }
 
@@ -692,12 +736,22 @@ namespace Identity_Email_Case.Controllers
 
         private string ResolveMailboxAction(
             string? folder,
-            MessageDetailViewModel detail)
+            MessageDetailViewModel detail,
+            int? categoryId = null)
         {
             if (string.Equals(
-                    folder,
-                    "Starred",
-                    StringComparison.OrdinalIgnoreCase))
+                folder,
+                "Category",
+                StringComparison.OrdinalIgnoreCase)
+                && categoryId.HasValue)
+            {
+                return nameof(Category);
+            }
+
+            if (string.Equals(
+                folder,
+                "Starred",
+                StringComparison.OrdinalIgnoreCase))
             {
                 return nameof(Starred);
             }
@@ -708,7 +762,6 @@ namespace Identity_Email_Case.Controllers
 
                 : nameof(Inbox);
         }
-
 
 
         [HttpGet]
@@ -748,14 +801,14 @@ namespace Identity_Email_Case.Controllers
             return View(model);
         }
 
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MoveToTrash(
             int messageId,
             string? folder,
             string? searchTerm,
-            string? filter)
+            string? filter,
+            int? categoryId = null)
         {
             var userId = _userManager.GetUserId(User);
 
@@ -765,9 +818,7 @@ namespace Identity_Email_Case.Controllers
             }
 
             var detail = await _messageService
-                .GetMessageDetailAsync(
-                    userId,
-                    messageId);
+                .GetMessageDetailAsync(userId, messageId);
 
             if (detail == null)
             {
@@ -776,12 +827,19 @@ namespace Identity_Email_Case.Controllers
 
             var actionName = ResolveMailboxAction(
                 folder,
-                detail);
+                detail,
+                categoryId);
+
+            if (!IsValidMailboxFolder(
+                actionName,
+                detail,
+                categoryId))
+            {
+                return NotFound();
+            }
 
             var deleted = await _messageService
-                .MoveToTrashAsync(
-                    userId,
-                    messageId);
+                .MoveToTrashAsync(userId, messageId);
 
             if (!deleted)
             {
@@ -796,7 +854,14 @@ namespace Identity_Email_Case.Controllers
                 new
                 {
                     searchTerm,
-                    filter
+
+                    filter,
+
+                    categoryId = actionName == nameof(Category)
+
+                        ? categoryId
+
+                        : null
                 });
         }
 
@@ -898,6 +963,297 @@ namespace Identity_Email_Case.Controllers
 
             return RedirectToAction(nameof(Trash));
         }
+
+
+        [HttpGet]
+        public async Task<IActionResult> Category(
+     int categoryId,
+     string? searchTerm,
+     string? filter = "all",
+     int? messageId = null)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var model = await _messageService
+                .GetCategoryMessagesAsync(
+                    userId,
+                    categoryId,
+                    searchTerm,
+                    filter);
+
+            if (model == null)
+            {
+                return NotFound();
+            }
+
+            if (messageId.HasValue)
+            {
+                var detail = await _messageService
+                    .GetMessageDetailAsync(
+                        userId,
+                        messageId.Value);
+
+                if (detail == null)
+                {
+                    return NotFound();
+                }
+
+                var belongsToCategory = detail.Categories
+
+                    .Any(x => x.CategoryId == categoryId);
+
+                if (!belongsToCategory)
+                {
+                    return NotFound();
+                }
+
+                model.SelectedMessageId = detail.MessageId;
+
+                model.SelectedMessage = detail;
+            }
+
+            return View(model);
+        }
+
+
+        private bool IsValidMailboxFolder(
+    string actionName,
+    MessageDetailViewModel detail,
+    int? categoryId)
+        {
+            if (actionName == nameof(Category))
+            {
+                return categoryId.HasValue &&
+
+                    detail.Categories.Any(x =>
+                        x.CategoryId == categoryId.Value);
+            }
+
+            if (actionName == nameof(Starred))
+            {
+                return detail.IsStarred;
+            }
+
+            return true;
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetCategoryStatus(
+        int messageId,
+        int categoryId,
+        bool isAssigned,
+        string? folder,
+        string? searchTerm,
+        string? filter,
+        int? folderCategoryId = null)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+
+            var detail = await _messageService
+                .GetMessageDetailAsync(userId, messageId);
+
+            if (detail == null)
+            {
+                return NotFound();
+            }
+
+            var actionName = ResolveMailboxAction(
+                folder,
+                detail,
+                folderCategoryId);
+
+            if (!IsValidMailboxFolder(
+                actionName,
+                detail,
+                folderCategoryId))
+            {
+                return NotFound();
+            }
+
+            var result = await _categoryService
+                .SetCategoryStatusAsync(
+                    userId,
+                    messageId,
+                    categoryId,
+                    isAssigned);
+
+            switch (result)
+            {
+                case CategoryAssignmentResult.MessageNotFound:
+
+                case CategoryAssignmentResult.CategoryNotFound:
+
+                    return NotFound();
+
+                case CategoryAssignmentResult.Success:
+
+                    TempData["SuccessMessage"] = isAssigned
+
+                        ? "Label added successfully."
+
+                        : "Label removed successfully.";
+
+                    break;
+
+                default:
+
+                    TempData["ErrorMessage"] =
+                        "Unable to update the label. Please try again.";
+
+                    break;
+            }
+
+            int? selectedMessageId = messageId;
+
+            if (result == CategoryAssignmentResult.Success &&
+
+                actionName == nameof(Category) &&
+
+                folderCategoryId == categoryId &&
+
+                !isAssigned)
+            {
+                selectedMessageId = null;
+            }
+
+            return RedirectToAction(
+                actionName,
+                new
+                {
+                    messageId = selectedMessageId,
+
+                    categoryId = actionName == nameof(Category)
+
+                        ? folderCategoryId
+
+                        : null,
+
+                    searchTerm,
+
+                    filter
+                });
+        }
+
+
+        private async Task<IActionResult> RedirectToMailboxAsync(
+    string userId,
+    int messageId,
+    string? folder,
+    int? categoryId,
+    string? searchTerm,
+    string? filter)
+        {
+            var detail = await _messageService
+                .GetMessageDetailAsync(userId, messageId);
+
+            if (folder == "Category" && categoryId.HasValue)
+            {
+                var categoryMailbox = await _messageService
+                    .GetCategoryMessagesAsync(
+                        userId,
+                        categoryId.Value,
+                        searchTerm,
+                        filter);
+
+                if (categoryMailbox == null)
+                {
+                    return NotFound();
+                }
+
+                int? selectedMessageId = null;
+
+                if (detail != null &&
+                    categoryMailbox.Messages.Any(
+                        x => x.MessageId == messageId))
+                {
+                    selectedMessageId = messageId;
+                }
+
+                return RedirectToAction(
+                    nameof(Category),
+                    new
+                    {
+                        categoryId = categoryId.Value,
+                        messageId = selectedMessageId,
+                        searchTerm,
+                        filter
+                    });
+            }
+
+            var actionName = folder switch
+            {
+                "Inbox" => nameof(Inbox),
+                "Sent" => nameof(Sent),
+                "Starred" => nameof(Starred),
+                _ => detail?.IsSender == true
+                    ? nameof(Sent)
+                    : nameof(Inbox)
+            };
+
+            if (detail != null)
+            {
+                if (actionName == nameof(Inbox) && detail.IsSender)
+                {
+                    actionName = nameof(Sent);
+                }
+
+                if (actionName == nameof(Sent) && !detail.IsSender)
+                {
+                    actionName = nameof(Inbox);
+                }
+            }
+
+            var mailbox = actionName switch
+            {
+                nameof(Sent) =>
+                    await _messageService.GetSentMessagesAsync(
+                        userId, searchTerm, filter),
+
+                nameof(Starred) =>
+                    await _messageService.GetStarredMessagesAsync(
+                        userId, searchTerm, filter),
+
+                _ =>
+                    await _messageService.GetInboxAsync(
+                        userId, searchTerm, filter)
+            };
+
+            int? selectedId = mailbox.Messages.Any(
+                x => x.MessageId == messageId)
+                    ? messageId
+                    : null;
+
+            return RedirectToAction(
+                actionName,
+                new
+                {
+                    messageId = selectedId,
+                    searchTerm,
+                    filter
+                });
+        }
+
+
+
+
+
 
 
     }

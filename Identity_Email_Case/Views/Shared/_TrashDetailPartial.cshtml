@@ -170,6 +170,16 @@
             }
 
         </div>
+        @if (message.Categories.Count > 0)
+{
+    <div class="postiva-detail-labels">
+
+        <partial name="_CategoryLabelsPartial"
+                 model="message.Categories" />
+
+    </div>
+}
+
 
         <!-- Sender -->
 

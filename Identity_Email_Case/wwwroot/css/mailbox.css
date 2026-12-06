@@ -2135,3 +2135,339 @@ a.postiva-detail-secondary {
         font-size: 11px;
     }
 }
+/* =========================================
+   POSTIVA - CATEGORY / LABEL MODULE
+   ========================================= */
+
+
+/* Folder heading */
+
+.postiva-folder-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+    .postiva-folder-heading h2 {
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .postiva-folder-heading > .postiva-category-dot {
+        width: 12px;
+        height: 12px;
+    }
+
+
+/* Category color dot */
+
+.postiva-category-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    min-width: 9px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: var(--label-color, #757683);
+}
+
+
+/* Category labels */
+
+.postiva-category-labels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 7px;
+}
+
+.postiva-category-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #F1F2F6;
+    background: color-mix( in srgb, var(--label-color, #757683) 10%, white );
+    color: #374151;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+    .postiva-category-label .postiva-category-dot {
+        width: 6px;
+        height: 6px;
+        min-width: 6px;
+    }
+
+
+/* Message detail labels */
+
+.postiva-detail-labels {
+    margin-top: 8px;
+    margin-bottom: 24px;
+}
+
+    .postiva-detail-labels .postiva-category-label {
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 7px;
+    }
+
+    .postiva-detail-labels .postiva-category-dot {
+        width: 8px;
+        height: 8px;
+        min-width: 8px;
+    }
+
+
+/* Sidebar labels */
+
+.postiva-sidebar-labels {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 24px;
+}
+
+.postiva-sidebar-label-heading {
+    padding: 8px 12px;
+    color: #757683;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.postiva-category-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: #4B505B;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+    .postiva-category-nav:hover {
+        background: #F0F2FA;
+        color: #3448A5;
+    }
+
+    .postiva-category-nav.active {
+        background: #E2E7FF;
+        color: #3448A5;
+        font-weight: 600;
+    }
+
+.postiva-category-nav-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.postiva-category-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: #757683;
+}
+
+.postiva-category-nav.active .postiva-category-count {
+    color: #3448A5;
+}
+
+
+/* Label dropdown */
+
+.postiva-label-selector {
+    position: relative;
+    flex-shrink: 0;
+}
+
+    .postiva-label-selector > summary {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        list-style: none;
+        cursor: pointer;
+        user-select: none;
+    }
+
+        .postiva-label-selector > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .postiva-label-selector > summary::marker {
+            content: "";
+        }
+
+    .postiva-label-selector[open] > summary {
+        background: #E2E7FF;
+        color: #3448A5;
+    }
+
+.postiva-label-chevron {
+    font-size: 17px;
+    transition: transform 0.2s ease;
+}
+
+.postiva-label-selector[open] .postiva-label-chevron {
+    transform: rotate(180deg);
+}
+
+.postiva-label-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 100;
+    width: 235px;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid #E2E5ED;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(25, 33, 61, 0.12);
+}
+
+.postiva-label-dropdown-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 15px;
+    border-bottom: 1px solid #EEF0F5;
+}
+
+    .postiva-label-dropdown-header strong {
+        color: #19213D;
+        font-size: 14px;
+    }
+
+    .postiva-label-dropdown-header small {
+        color: #757683;
+        font-size: 11px;
+    }
+
+.postiva-label-options {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px;
+}
+
+.postiva-label-option-form {
+    margin: 0;
+}
+
+.postiva-label-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 39px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #374151;
+    text-align: left;
+    cursor: pointer;
+}
+
+    .postiva-label-option:hover {
+        background: #F5F6FA;
+    }
+
+    .postiva-label-option.is-assigned {
+        background: #EEF0FF;
+    }
+
+.postiva-label-checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    min-width: 17px;
+    border: 1px solid #C7CAD4;
+    border-radius: 4px;
+    background: #FFFFFF;
+}
+
+.postiva-label-option.is-assigned .postiva-label-checkbox {
+    border-color: #3448A5;
+    background: #3448A5;
+    color: #FFFFFF;
+}
+
+.postiva-label-checkbox .material-symbols-outlined {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.postiva-label-option-name {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.postiva-label-dropdown-footer {
+    padding: 11px 15px;
+    border-top: 1px solid #EEF0F5;
+    background: #FAFAFC;
+    color: #757683;
+    font-size: 10px;
+}
+
+
+/* Accessibility */
+
+.postiva-label-option:focus-visible,
+.postiva-label-selector > summary:focus-visible,
+.postiva-category-nav:focus-visible {
+    outline: 2px solid #3448A5;
+    outline-offset: 2px;
+}
+
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .postiva-category-labels {
+        gap: 4px;
+    }
+
+    .postiva-category-label {
+        font-size: 9px;
+        padding: 3px 6px;
+    }
+
+    .postiva-detail-labels .postiva-category-label {
+        font-size: 11px;
+        padding: 5px 8px;
+    }
+
+    .postiva-label-dropdown {
+        width: 215px;
+        left: 0;
+    }
+
+    .postiva-detail-toolbar {
+        overflow: visible;
+        flex-wrap: wrap;
+    }
+
+    .postiva-detail-sender {
+        flex-wrap: wrap;
+    }
+}

@@ -1,0 +1,23 @@
+﻿@model List<Identity_Email_Case.ViewModels.MessageCategoryViewModel>
+
+@if (Model.Count > 0)
+{
+    <span class="postiva-category-labels">
+
+        @foreach (var category in Model)
+        {
+            <span class="postiva-category-label"
+                  style="--label-color: @category.Color;"
+                  title="@category.CategoryName">
+
+                <span class="postiva-category-dot"></span>
+
+                <span>
+                    @category.CategoryName
+                </span>
+
+            </span>
+        }
+
+    </span>
+}

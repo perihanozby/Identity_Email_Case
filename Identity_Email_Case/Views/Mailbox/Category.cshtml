@@ -1,0 +1,63 @@
+﻿@model Identity_Email_Case.ViewModels.MailboxListViewModel
+
+@{
+    Layout = "~/Views/Shared/_MailboxLayout.cshtml";
+
+    ViewData["Title"] = Model.CategoryName;
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show m-3"
+         role="alert">
+
+        @TempData["SuccessMessage"]
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close">
+        </button>
+
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show m-3"
+         role="alert">
+
+        @TempData["ErrorMessage"]
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close">
+        </button>
+
+    </div>
+}
+
+<div class="postiva-mailbox-workspace @(Model.SelectedMessage != null ? "has-selection" : "")">
+
+    <partial name="_MailboxListPartial"
+             model="Model" />
+
+    @if (Model.SelectedMessage != null)
+    {
+        <partial name="_MessageDetailPartial"
+                 model="Model" />
+    }
+    else
+    {
+        <partial name="_MessageDetailEmptyPartial" />
+    }
+
+</div>
+
+@section Scripts
+{
+    <script src="~/js/mailbox.js"
+            asp-append-version="true">
+    </script>
+}

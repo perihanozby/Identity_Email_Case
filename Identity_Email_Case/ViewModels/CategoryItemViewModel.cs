@@ -1,5 +1,4 @@
-﻿
-namespace Identity_Email_Case.ViewModels
+﻿namespace Identity_Email_Case.ViewModels
 {
     public class CategoryItemViewModel
     {
@@ -11,6 +10,6 @@ namespace Identity_Email_Case.ViewModels
         public string Color { get; set; }
             = string.Empty;
 
-        public int MessageCount { get; set; }
+        public int Count { get; set; }
     }
 }

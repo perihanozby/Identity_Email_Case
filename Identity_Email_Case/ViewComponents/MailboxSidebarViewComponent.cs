@@ -14,6 +14,7 @@ namespace Identity_Email_Case.ViewComponents
 
         private readonly UserManager<AppUser> _userManager;
 
+
         public MailboxSidebarViewComponent(
             EmailContext context,
             UserManager<AppUser> userManager)
@@ -131,24 +132,35 @@ namespace Identity_Email_Case.ViewComponents
 
                 .AsNoTracking()
 
-                .OrderBy(x =>
-                    x.CategoryId)
+                .OrderBy(x => x.CategoryId)
 
-                .Select(category => new CategoryItemViewModel
+                .Select(x => new CategoryItemViewModel
                 {
-                    CategoryId = category.CategoryId,
+                    CategoryId = x.CategoryId,
 
-                    CategoryName = category.CategoryName,
+                    CategoryName = x.CategoryName,
 
-                    Color = category.Color,
+                    Color = x.Color,
 
-                    MessageCount = _context.MessageCategories
+                    Count = _context.MessageCategories
 
                         .Count(mc =>
-                            mc.CategoryId == category.CategoryId &&
 
-                            activeMessageStateIds.Contains(
-                                mc.MessageUserStateId))
+                            mc.CategoryId == x.CategoryId &&
+
+                            mc.MessageUserState.UserId == userId &&
+
+                            !mc.MessageUserState.IsDeleted &&
+
+                            !mc.MessageUserState.IsPermanentlyDeleted &&
+
+                            !mc.MessageUserState.Message.IsDraft &&
+
+                            (
+                                mc.MessageUserState.Message.SenderId == userId ||
+
+                                mc.MessageUserState.Message.ReceiverId == userId
+                            ))
                 })
 
                 .ToListAsync();

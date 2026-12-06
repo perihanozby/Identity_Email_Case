@@ -1,5 +1,4 @@
-﻿
-using Identity_Email_Case.Enums;
+﻿using Identity_Email_Case.Enums;
 using Identity_Email_Case.ViewModels;
 
 namespace Identity_Email_Case.Services.Abstract
@@ -87,5 +86,13 @@ namespace Identity_Email_Case.Services.Abstract
 
         Task<int> EmptyTrashAsync(
             string userId);
+
+        // Categories
+
+        Task<MailboxListViewModel?> GetCategoryMessagesAsync(
+            string userId,
+            int categoryId,
+            string? searchTerm,
+            string? filter);
     }
 }

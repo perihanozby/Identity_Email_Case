@@ -1,5 +1,4 @@
-﻿
-@model Identity_Email_Case.ViewModels.MailboxSidebarViewModel
+﻿@model Identity_Email_Case.ViewModels.MailboxSidebarViewModel
 
 @{
     var currentController =
@@ -27,6 +26,18 @@
             currentAction == "Drafts" ||
             currentAction == "EditDraft"
         );
+
+    var isCategory = isMailbox &&
+        currentAction == "Category";
+
+    int? currentCategoryId = null;
+
+    if (int.TryParse(
+        Context.Request.Query["categoryId"].ToString(),
+        out var parsedCategoryId))
+    {
+        currentCategoryId = parsedCategoryId;
+    }
 }
 
 <aside class="mailbox-sidebar" id="mailboxSidebar">
@@ -73,7 +84,8 @@
 
     <!-- Main Navigation -->
 
-    <nav class="sidebar-navigation">
+    <nav class="sidebar-navigation"
+         aria-label="Mailbox navigation">
 
         <!-- Inbox -->
 
@@ -154,9 +166,9 @@
         <!-- Trash -->
 
         <a asp-controller="Mailbox"
-            asp-action="Trash"
-            class="sidebar-link @(isTrash ? "active" : "")"
-            aria-current="@(isTrash ? "page" : null)">
+           asp-action="Trash"
+           class="sidebar-link @(isTrash ? "active" : "")"
+           aria-current="@(isTrash ? "page" : null)">
 
             <span class="material-symbols-outlined">
                 delete
@@ -175,17 +187,28 @@
     <!-- Labels Section -->
 
     <div class="sidebar-section-title">
+
         LABELS
+
     </div>
 
-    <nav class="sidebar-navigation category-navigation">
+    <nav class="sidebar-navigation category-navigation"
+         aria-label="Message categories">
 
         @foreach (var category in Model.Categories)
         {
-            <span class="sidebar-link pending-link">
+            var isActiveCategory = isCategory &&
+                currentCategoryId == category.CategoryId;
+
+            <a asp-controller="Mailbox"
+               asp-action="Category"
+               asp-route-categoryId="@category.CategoryId"
+               class="sidebar-link @(isActiveCategory ? "active" : "")"
+               aria-current="@(isActiveCategory ? "page" : null)"
+               title="@category.CategoryName">
 
                 <span class="category-dot"
-                      style="background-color: @category.Color">
+                      style="background-color: @category.Color;">
                 </span>
 
                 <span>
@@ -193,10 +216,10 @@
                 </span>
 
                 <span class="sidebar-count">
-                    @category.MessageCount
+                    @category.Count
                 </span>
 
-            </span>
+            </a>
         }
 
     </nav>

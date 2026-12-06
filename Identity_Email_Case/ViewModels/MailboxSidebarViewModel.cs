@@ -1,13 +1,18 @@
-﻿
-namespace Identity_Email_Case.ViewModels
+﻿namespace Identity_Email_Case.ViewModels
 {
     public class MailboxSidebarViewModel
     {
-        public string FullName { get; set; } = string.Empty;
+        // User Information
 
-        public string Email { get; set; } = string.Empty;
+        public string FullName { get; set; }
+            = string.Empty;
+
+        public string Email { get; set; }
+            = string.Empty;
 
         public string? ImageUrl { get; set; }
+
+        // Folder Counts
 
         public int UnreadCount { get; set; }
 
@@ -21,7 +26,12 @@ namespace Identity_Email_Case.ViewModels
 
         public int TrashCount { get; set; }
 
+        // Categories
+
         public List<CategoryItemViewModel> Categories
-        { get; set; } = new();
+        {
+            get;
+            set;
+        } = new();
     }
 }
