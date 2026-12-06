@@ -27,5 +27,15 @@ namespace Identity_Email_Case.Services.Abstract
             string userId,
             int messageId,
             bool isRead);
+
+
+        Task<ComposeMessageViewModel?> PrepareReplyAsync(
+            string userId,
+            int messageId);
+
+        Task<ComposeMessageViewModel?> PrepareForwardAsync(
+            string userId,
+            int messageId);
+
     }
 }

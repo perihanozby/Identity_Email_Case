@@ -383,5 +383,136 @@ namespace Identity_Email_Case.Services.Concrete
             return affectedRows > 0;
         }
 
+
+        private static string PrepareSubject(
+            string subject,
+            string prefix)
+        {
+            subject = subject.Trim();
+
+            var result = subject.StartsWith(
+                prefix,
+                StringComparison.OrdinalIgnoreCase)
+                    ? subject
+                    : $"{prefix} {subject}";
+
+            return result.Length > 200
+                ? result.Substring(0, 200)
+                : result;
+        }
+
+
+        private static string PrepareQuotedBody(
+            MessageDetailViewModel message,
+            bool isForward)
+        {
+            var separator = isForward
+                ? "----- Forwarded Message -----"
+                : "----- Original Message -----";
+
+            var sendDate = message.SendDate.HasValue
+                ? message.SendDate.Value
+                    .ToString("dd MMM yyyy HH:mm") + " UTC"
+                : "Unknown date";
+
+            var quotedBody =
+                $"\n\n{separator}\n" +
+                $"From: {message.SenderName} <{message.SenderEmail}>\n" +
+                $"To: {message.ReceiverName} <{message.ReceiverEmail}>\n" +
+                $"Date: {sendDate}\n" +
+                $"Subject: {message.Subject}\n\n" +
+                message.Body;
+
+            const int maxQuotedLength = 15000;
+
+            if (quotedBody.Length > maxQuotedLength)
+            {
+                const string notice = "\n\n[Original message truncated]";
+
+                quotedBody = quotedBody.Substring(
+                    0,
+                    maxQuotedLength - notice.Length) + notice;
+            }
+
+            return quotedBody;
+        }
+
+
+        public async Task<ComposeMessageViewModel?> PrepareReplyAsync(
+            string userId,
+            int messageId)
+        {
+            var message = await GetMessageDetailAsync(
+                userId,
+                messageId);
+
+            if (message == null)
+            {
+                return null;
+            }
+
+            var receiverEmail = message.IsSender
+                ? message.ReceiverEmail
+                : message.SenderEmail;
+
+            if (string.IsNullOrWhiteSpace(receiverEmail))
+            {
+                return null;
+            }
+
+            return new ComposeMessageViewModel
+            {
+                ReceiverEmail = receiverEmail,
+
+                Subject = PrepareSubject(
+                    message.Subject,
+                    "Re:"),
+
+                Body = PrepareQuotedBody(
+                    message,
+                    false),
+
+                Mode = ComposeMode.Reply,
+
+                OriginalMessageId = message.MessageId
+            };
+        }
+
+
+        public async Task<ComposeMessageViewModel?> PrepareForwardAsync(
+            string userId,
+            int messageId)
+        {
+            var message = await GetMessageDetailAsync(
+                userId,
+                messageId);
+
+            if (message == null)
+            {
+                return null;
+            }
+
+            return new ComposeMessageViewModel
+            {
+                ReceiverEmail = string.Empty,
+
+                Subject = PrepareSubject(
+                    message.Subject,
+                    "Fwd:"),
+
+                Body = PrepareQuotedBody(
+                    message,
+                    true),
+
+                Mode = ComposeMode.Forward,
+
+                OriginalMessageId = message.MessageId
+            };
+        }
+
+
+
+
+
     }
 }
