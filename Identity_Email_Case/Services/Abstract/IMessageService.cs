@@ -94,5 +94,11 @@ namespace Identity_Email_Case.Services.Abstract
             int categoryId,
             string? searchTerm,
             string? filter);
+
+
+        Task<MailboxListViewModel> SearchMessagesAsync(
+    string userId,
+    string? searchTerm,
+    string? filter);
     }
 }

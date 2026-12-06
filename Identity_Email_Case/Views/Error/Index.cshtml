@@ -1,0 +1,247 @@
+﻿@model Identity_Email_Case.ViewModels.ErrorPageViewModel
+
+@{
+    Layout = "~/Views/Shared/_ErrorLayout.cshtml";
+
+    ViewData["Title"] =
+        $"{Model.StatusCode} - {Model.Title}";
+
+    var requiresLogin =
+        Model.StatusCode == 401 ||
+        !Model.IsAuthenticated;
+}
+
+<section class="postiva-error-card"
+         aria-labelledby="errorTitle">
+
+    <!-- Decorative Background -->
+
+    <div class="postiva-error-decoration decoration-one"
+         aria-hidden="true">
+    </div>
+
+    <div class="postiva-error-decoration decoration-two"
+         aria-hidden="true">
+    </div>
+
+
+    <!-- Error Icon -->
+
+    <div class="postiva-error-icon"
+         aria-hidden="true">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="42"
+             height="42"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.6"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+            @switch (Model.Icon)
+            {
+                case "lock":
+
+                    <rect x="4"
+                          y="10"
+                          width="16"
+                          height="11"
+                          rx="2" />
+
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+
+                    <path d="M12 14v3" />
+
+                    break;
+
+
+                case "shield_lock":
+
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+
+                    <path d="M12 8v5" />
+
+                    <path d="M12 16h.01" />
+
+                    break;
+
+
+                case "search_off":
+
+                    <circle cx="10"
+                            cy="10"
+                            r="6" />
+
+                    <path d="m15 15 6 6" />
+
+                    <path d="m8 8 4 4" />
+
+                    <path d="m12 8-4 4" />
+
+                    break;
+
+
+                case "hourglass_top":
+
+                    <path d="M6 3h12M6 21h12" />
+
+                    <path d="M7 3v4l5 5 5-5V3" />
+
+                    <path d="M7 21v-4l5-5 5 5v4" />
+
+                    break;
+
+
+                case "cloud_off":
+
+                    <path d="M20 16a4 4 0 0 0-2-7.5 6 6 0 0 0-9-3" />
+
+                    <path d="M5 8a5 5 0 0 0 1 10h12" />
+
+                    <path d="m3 3 18 18" />
+
+                    break;
+
+
+                default:
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9" />
+
+                    <path d="M12 8v4" />
+
+                    <path d="M12 16h.01" />
+
+                    break;
+            }
+
+        </svg>
+
+    </div>
+
+
+    <!-- Status Code -->
+
+    <span class="postiva-error-eyebrow">
+
+        HTTP ERROR
+
+    </span>
+
+    <div class="postiva-error-code">
+
+        @Model.StatusCode
+
+    </div>
+
+
+    <!-- Title -->
+
+    <h1 id="errorTitle">
+
+        @Model.Title
+
+    </h1>
+
+
+    <!-- Description -->
+
+    <p class="postiva-error-description">
+
+        @Model.Description
+
+    </p>
+
+
+    <!-- Navigation Actions -->
+
+    <div class="postiva-error-actions">
+
+        @if (requiresLogin)
+        {
+            <a asp-controller="Login"
+               asp-action="SignIn"
+               class="postiva-error-primary">
+
+                Sign in
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="18"
+                     height="18"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M5 12h14" />
+
+                    <path d="m12 5 7 7-7 7" />
+
+                </svg>
+
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Mailbox"
+               asp-action="Inbox"
+               class="postiva-error-primary">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="18"
+                     height="18"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="m12 19-7-7 7-7" />
+
+                    <path d="M5 12h14" />
+
+                </svg>
+
+                Back to inbox
+
+            </a>
+        }
+
+        @if (Model.StatusCode == 404 &&
+             Model.IsAuthenticated)
+        {
+            <a asp-controller="Mailbox"
+               asp-action="Search"
+               class="postiva-error-secondary">
+
+                Search messages
+
+            </a>
+        }
+
+    </div>
+
+
+    <!-- Request Reference -->
+
+    @if (Model.StatusCode >= 500 &&
+         !string.IsNullOrWhiteSpace(Model.RequestId))
+    {
+        <div class="postiva-error-reference">
+
+            <span>ERROR REFERENCE</span>
+
+            <code>@Model.RequestId</code>
+
+        </div>
+    }
+
+</section>

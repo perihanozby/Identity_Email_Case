@@ -3,11 +3,24 @@
         ViewContext.RouteData.Values["controller"]
             ?.ToString();
 
+    var currentAction =
+        ViewContext.RouteData.Values["action"]
+            ?.ToString();
+
     var isMailbox =
         currentController == "Mailbox";
 
     var isAnalytics =
         currentController == "Analytics";
+
+    var isSearch =
+        isMailbox && currentAction == "Search";
+
+    var currentSearchTerm = isSearch
+
+        ? Context.Request.Query["searchTerm"].ToString()
+
+        : string.Empty;
 }
 
 <header class="mailbox-navbar">
@@ -53,18 +66,53 @@
 
     <div class="navbar-right">
 
-        <div class="navbar-search">
+        <!-- Global Search -->
 
-            <span class="material-symbols-outlined">
-                search
-            </span>
+        <form asp-controller="Mailbox"
+              asp-action="Search"
+              method="get"
+              class="navbar-search postiva-global-search"
+              role="search">
+
+            <button type="submit"
+                    class="postiva-global-search-submit"
+                    aria-label="Search mailbox"
+                    title="Search mailbox">
+
+                <span class="material-symbols-outlined">
+                    search
+                </span>
+
+            </button>
 
             <input type="search"
+                   name="searchTerm"
+                   value="@currentSearchTerm"
                    placeholder="Search messages..."
                    aria-label="Search messages"
-                   disabled />
+                   maxlength="200"
+                   autocomplete="off"
+                   required />
 
-        </div>
+            @if (isSearch &&
+                 !string.IsNullOrWhiteSpace(currentSearchTerm))
+            {
+                <a asp-controller="Mailbox"
+                   asp-action="Search"
+                   class="postiva-global-search-clear"
+                   title="Clear search"
+                   aria-label="Clear search">
+
+                    <span class="material-symbols-outlined">
+                        close
+                    </span>
+
+                </a>
+            }
+
+        </form>
+
+        <!-- Dynamic User Menu -->
 
         @await Component.InvokeAsync("NavbarUser")
 

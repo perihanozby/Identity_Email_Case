@@ -734,27 +734,51 @@ namespace Identity_Email_Case.Controllers
 
 
 
-        private string ResolveMailboxAction(
+        private static string ResolveMailboxAction(
+
             string? folder,
+
             MessageDetailViewModel detail,
+
             int? categoryId = null)
         {
             if (string.Equals(
+
                 folder,
+
+                "Search",
+
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return nameof(Search);
+            }
+
+
+            if (string.Equals(
+
+                folder,
+
                 "Category",
+
                 StringComparison.OrdinalIgnoreCase)
+
                 && categoryId.HasValue)
             {
                 return nameof(Category);
             }
 
+
             if (string.Equals(
+
                 folder,
+
                 "Starred",
+
                 StringComparison.OrdinalIgnoreCase))
             {
                 return nameof(Starred);
             }
+
 
             return detail.IsSender
 
@@ -762,7 +786,6 @@ namespace Identity_Email_Case.Controllers
 
                 : nameof(Inbox);
         }
-
 
         [HttpGet]
         public async Task<IActionResult> Trash(
@@ -1250,7 +1273,67 @@ namespace Identity_Email_Case.Controllers
                 });
         }
 
+        
+        // GLOBAL SEARCH
+        
 
+        [HttpGet]
+
+        public async Task<IActionResult> Search(
+
+            string? searchTerm,
+
+            string? filter = "all",
+
+            int? messageId = null)
+        {
+            var userId =
+                _userManager.GetUserId(User);
+
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Challenge();
+            }
+
+
+            var model = await _messageService
+
+                .SearchMessagesAsync(
+
+                    userId,
+
+                    searchTerm,
+
+                    filter);
+
+
+            if (messageId.HasValue)
+            {
+                var detail = await _messageService
+
+                    .GetMessageDetailAsync(
+
+                        userId,
+
+                        messageId.Value);
+
+
+                if (detail == null)
+                {
+                    return NotFound();
+                }
+
+
+                model.SelectedMessageId =
+                    detail.MessageId;
+
+                model.SelectedMessage =
+                    detail;
+            }
+
+
+            return View(model);
+        }
 
 
 

@@ -2698,3 +2698,160 @@ a.postiva-detail-secondary {
         object-fit: cover;
         border-radius: 50%;
     }
+/* ==========================================
+   POSTIVA - GLOBAL MESSAGE SEARCH
+   ========================================== */
+
+.postiva-global-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    transition: background-color .2s ease, box-shadow .2s ease;
+}
+
+    .postiva-global-search:focus-within {
+        background: #FFFFFF;
+        box-shadow: 0 0 0 2px rgba(52, 72, 165, .18);
+    }
+
+    .postiva-global-search input {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: #19213D;
+        font-size: 13px;
+    }
+
+        .postiva-global-search input::-webkit-search-cancel-button {
+            display: none;
+        }
+
+.postiva-global-search-submit,
+.postiva-global-search-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #757683;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+    .postiva-global-search-submit:hover,
+    .postiva-global-search-clear:hover {
+        color: #3448A5;
+    }
+
+    .postiva-global-search-submit .material-symbols-outlined {
+        font-size: 23px;
+    }
+
+    .postiva-global-search-clear .material-symbols-outlined {
+        font-size: 18px;
+    }
+
+
+/* SEARCH INFORMATION */
+
+.postiva-global-search-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 10px 14px;
+    padding: 12px;
+    border: 1px solid #E2E7FF;
+    border-radius: 9px;
+    background: #F0F2FF;
+}
+
+    .postiva-global-search-info > .material-symbols-outlined {
+        color: #3448A5;
+        font-size: 21px;
+    }
+
+    .postiva-global-search-info > div {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .postiva-global-search-info strong {
+        display: block;
+        color: #3448A5;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .postiva-global-search-info small {
+        display: block;
+        margin-top: 4px;
+        color: #757683;
+        font-size: 11px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+
+/* MESSAGE DIRECTION */
+
+.postiva-search-direction {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    margin-top: 7px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+    .postiva-search-direction.incoming {
+        background: #E2E7FF;
+        color: #3448A5;
+    }
+
+    .postiva-search-direction.outgoing {
+        background: #E6F5EC;
+        color: #16834B;
+    }
+
+    .postiva-search-direction .material-symbols-outlined {
+        font-size: 13px;
+    }
+
+
+/* ACCESSIBILITY */
+
+.postiva-global-search-submit:focus-visible,
+.postiva-global-search-clear:focus-visible {
+    outline: 2px solid #3448A5;
+    outline-offset: 4px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .navbar-right .postiva-global-search {
+        display: flex;
+        width: clamp(100px, 35vw, 230px);
+        min-width: 0;
+    }
+
+    .postiva-global-search input {
+        font-size: 12px;
+    }
+
+    .postiva-global-search-submit
+    .material-symbols-outlined {
+        font-size: 20px;
+    }
+}

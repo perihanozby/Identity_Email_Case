@@ -173,39 +173,71 @@ namespace Identity_Email_Case.Services.Concrete
 
 
 
-        private async Task<MailboxListViewModel> BuildMailboxListAsync(
-            IQueryable<MessageUserState> query,
-            string folderName,
-            string? searchTerm,
-            string? filter)
+        private async Task<MailboxListViewModel>BuildMailboxListAsync(
+
+                IQueryable<MessageUserState> query,
+
+                string folderName,
+
+                string? searchTerm,
+
+                string? filter)
         {
-            searchTerm = searchTerm?.Trim() ?? string.Empty;
+            // ==========================================
+            // NORMALIZE SEARCH TERM
+            // ==========================================
+
+            searchTerm = searchTerm?.Trim()
+                ?? string.Empty;
 
             if (searchTerm.Length > 200)
             {
                 searchTerm = searchTerm.Substring(0, 200);
             }
 
-            filter = filter?.Trim().ToLowerInvariant();
+
+            // ==========================================
+            // NORMALIZE FILTER
+            // ==========================================
+
+            filter = filter?.Trim().ToLowerInvariant()
+                ?? "all";
+
+            var supportsUnread =
+
+                folderName == "Inbox" ||
+
+                folderName == "Starred" ||
+
+                folderName == "Category" ||
+
+                folderName == "Search";
+
+
+            var supportsStarred =
+
+                folderName == "Inbox" ||
+
+                folderName == "Sent" ||
+
+                folderName == "Category" ||
+
+                folderName == "Search";
+
 
             filter = filter switch
             {
-                "unread" when
-                    folderName == "Inbox" ||
-                    folderName == "Starred" ||
-                    folderName == "Category"
-                        => "unread",
+                "unread" when supportsUnread => "unread",
 
-                "starred" when
-                    folderName == "Inbox" ||
-                    folderName == "Sent" ||
-                    folderName == "Category"
-                        => "starred",
+                "starred" when supportsStarred => "starred",
 
                 _ => "all"
             };
 
-            // Search
+
+            // ==========================================
+            // SEARCH
+            // ==========================================
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
@@ -220,8 +252,12 @@ namespace Identity_Email_Case.Services.Concrete
                         x.Message.Sender.Surname
                     ).Contains(searchTerm) ||
 
-                    (x.Message.Sender.Email ?? "")
-                        .Contains(searchTerm) ||
+                    (
+                        x.Message.Sender.Email != null &&
+
+                        x.Message.Sender.Email.Contains(
+                            searchTerm)
+                    ) ||
 
                     (
                         x.Message.Receiver != null &&
@@ -232,40 +268,50 @@ namespace Identity_Email_Case.Services.Concrete
                                 x.Message.Receiver.Surname
                             ).Contains(searchTerm) ||
 
-                            (x.Message.Receiver.Email ?? "")
-                                .Contains(searchTerm)
+                            (
+                                x.Message.Receiver.Email != null &&
+
+                                x.Message.Receiver.Email.Contains(
+                                    searchTerm)
+                            )
                         )
                     ));
             }
 
-            // Filters
 
-            switch (filter)
+            // ==========================================
+            // FILTER
+            // ==========================================
+
+            if (filter == "unread")
             {
-                case "unread":
-
-                    query = query.Where(x => !x.IsRead);
-
-                    break;
-
-                case "starred":
-
-                    query = query.Where(x => x.IsStarred);
-
-                    break;
+                query = query.Where(x => !x.IsRead);
             }
 
-            // Sorting
+            if (filter == "starred")
+            {
+                query = query.Where(x => x.IsStarred);
+            }
+
+
+            // ==========================================
+            // SORTING
+            // ==========================================
 
             var orderedQuery = folderName == "Trash"
 
-                ? query.OrderByDescending(x => x.DeletedDate)
-                       .ThenByDescending(x => x.MessageId)
+                ? query
+                    .OrderByDescending(x => x.DeletedDate)
+                    .ThenByDescending(x => x.MessageId)
 
-                : query.OrderByDescending(x => x.Message.SendDate)
-                       .ThenByDescending(x => x.MessageId);
+                : query
+                    .OrderByDescending(x => x.Message.SendDate)
+                    .ThenByDescending(x => x.MessageId);
 
-            // Projection
+
+            // ==========================================
+            // VIEW MODEL PROJECTION
+            // ==========================================
 
             var messages = await orderedQuery
 
@@ -274,7 +320,9 @@ namespace Identity_Email_Case.Services.Concrete
                     MessageId = x.MessageId,
 
                     SenderName =
+
                         x.Message.Sender.Name + " " +
+
                         x.Message.Sender.Surname,
 
                     SenderEmail =
@@ -283,7 +331,9 @@ namespace Identity_Email_Case.Services.Concrete
                     SenderImageUrl =
                         x.Message.Sender.ImageUrl,
 
+
                     ReceiverName =
+
                         x.Message.Receiver != null
 
                             ? x.Message.Receiver.Name + " " +
@@ -292,27 +342,30 @@ namespace Identity_Email_Case.Services.Concrete
                             : string.Empty,
 
                     ReceiverEmail =
+
                         x.Message.Receiver != null
 
-                            ? x.Message.Receiver.Email ?? string.Empty
+                            ? x.Message.Receiver.Email
+                                ?? string.Empty
 
                             : string.Empty,
 
                     ReceiverImageUrl =
+
                         x.Message.Receiver != null
 
                             ? x.Message.Receiver.ImageUrl
 
                             : null,
 
+
                     Subject = x.Message.Subject,
 
-                    Preview =
-                        x.Message.Body.Length > 100
+                    Preview = x.Message.Body.Length > 100
 
-                            ? x.Message.Body.Substring(0, 100) + "..."
+                        ? x.Message.Body.Substring(0, 100) + "..."
 
-                            : x.Message.Body,
+                        : x.Message.Body,
 
                     SendDate = x.Message.SendDate,
 
@@ -326,32 +379,36 @@ namespace Identity_Email_Case.Services.Concrete
 
                     DeletedDate = x.DeletedDate,
 
-                    // Category Labels
 
                     Categories = _context.MessageCategories
 
                         .Where(mc =>
+
                             mc.MessageUserStateId ==
                                 x.MessageUserStateId)
 
                         .OrderBy(mc => mc.CategoryId)
 
-                        .Select(mc => new MessageCategoryViewModel
-                        {
-                            CategoryId = mc.CategoryId,
+                        .Select(mc =>
+                            new MessageCategoryViewModel
+                            {
+                                CategoryId =
+                                    mc.CategoryId,
 
-                            CategoryName =
-                                mc.Category.CategoryName,
+                                CategoryName =
+                                    mc.Category.CategoryName,
 
-                            Color = mc.Category.Color,
+                                Color =
+                                    mc.Category.Color,
 
-                            IsAssigned = true
-                        })
+                                IsAssigned = true
+                            })
 
                         .ToList()
                 })
 
                 .ToListAsync();
+
 
             return new MailboxListViewModel
             {
@@ -366,7 +423,6 @@ namespace Identity_Email_Case.Services.Concrete
                 Messages = messages
             };
         }
-
 
         public async Task<MessageDetailViewModel?> GetMessageDetailAsync(
             string userId,
@@ -1108,6 +1164,46 @@ namespace Identity_Email_Case.Services.Concrete
         }
 
 
+        public async Task<MailboxListViewModel>SearchMessagesAsync(
+                string userId,
+                string? searchTerm,
+                string? filter)
+        {
+            searchTerm = searchTerm?.Trim();
+
+            if (string.IsNullOrWhiteSpace(searchTerm))
+            {
+                return new MailboxListViewModel
+                {
+                    FolderName = "Search",
+
+                    SearchTerm = string.Empty,
+
+                    Filter = "all",
+
+                    TotalCount = 0,
+
+                    Messages = new()
+                };
+            }
+
+            var query = GetOwnedMessageStates(userId)
+
+                .AsNoTracking()
+
+                .Where(x => !x.IsDeleted);
+
+
+            return await BuildMailboxListAsync(
+
+                query,
+
+                "Search",
+
+                searchTerm,
+
+                filter);
+        }
 
 
     }

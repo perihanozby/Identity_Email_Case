@@ -3,13 +3,19 @@
 @{
     var message = Model.SelectedMessage!;
 
+
     var actionName = Model.FolderName switch
     {
         "Sent" => "Sent",
         "Starred" => "Starred",
         "Category" => "Category",
+        "Search" => "Search",
         _ => "Inbox"
     };
+
+
+    var isSearch = Model.FolderName == "Search";
+
 
     var senderInitial =
         string.IsNullOrWhiteSpace(message.SenderName)
@@ -22,6 +28,8 @@
 
 <section class="postiva-detail-panel">
 
+    <!-- Error Message -->
+
     @if (TempData["ErrorMessage"] != null)
     {
         <div class="alert alert-danger m-3"
@@ -31,6 +39,9 @@
 
         </div>
     }
+
+
+    <!-- Message Toolbar -->
 
     <div class="postiva-detail-toolbar">
 
@@ -64,26 +75,35 @@
                    name="filter"
                    value="@Model.Filter" />
 
+
             <button type="submit"
-                    class="postiva-detail-action">
+                    class="postiva-detail-action"
+                    title="@(message.IsRead ? "Mark as unread" : "Mark as read")">
 
                 <span class="material-symbols-outlined">
 
                     @(message.IsRead
+
                         ? "mark_email_unread"
+
                         : "mark_email_read")
 
                 </span>
 
                 <span>
+
                     @(message.IsRead
+
                         ? "Mark as unread"
+
                         : "Mark as read")
+
                 </span>
 
             </button>
 
         </form>
+
 
         <!-- Starred -->
 
@@ -119,6 +139,7 @@
                    name="selectedMessageId"
                    value="@message.MessageId" />
 
+
             <button type="submit"
                     class="postiva-detail-action postiva-detail-star @(message.IsStarred ? "is-starred" : "")"
                     aria-pressed="@(message.IsStarred.ToString().ToLowerInvariant())">
@@ -128,19 +149,25 @@
                 </span>
 
                 <span>
+
                     @(message.IsStarred
+
                         ? "Remove star"
+
                         : "Add star")
+
                 </span>
 
             </button>
 
         </form>
 
+
         <!-- Category Management -->
 
         <partial name="_CategorySelectorPartial"
                  model="Model" />
+
 
         <!-- Move to Trash -->
 
@@ -169,8 +196,10 @@
                    name="filter"
                    value="@Model.Filter" />
 
+
             <button type="submit"
-                    class="postiva-detail-action postiva-move-trash">
+                    class="postiva-detail-action postiva-move-trash"
+                    title="Move to trash">
 
                 <span class="material-symbols-outlined">
                     delete
@@ -182,7 +211,14 @@
 
         </form>
 
-        <div class="postiva-detail-toolbar-spacer"></div>
+
+        <!-- Toolbar Spacer -->
+
+        <div class="postiva-detail-toolbar-spacer">
+        </div>
+
+
+        <!-- Close Message -->
 
         <a asp-controller="Mailbox"
            asp-action="@actionName"
@@ -201,6 +237,9 @@
 
     </div>
 
+
+    <!-- Message Content -->
+
     <div class="postiva-detail-content">
 
         <!-- Subject -->
@@ -209,12 +248,16 @@
 
             <h1>@message.Subject</h1>
 
+
             @if (!message.IsRead)
             {
                 <span class="postiva-detail-unread-badge">
+
                     Unread
+
                 </span>
             }
+
 
             @if (message.IsStarred)
             {
@@ -231,6 +274,33 @@
 
         </div>
 
+
+        <!-- Search Message Direction -->
+
+        @if (isSearch)
+        {
+            <div class="postiva-detail-labels">
+
+                <span class="postiva-search-direction @(message.IsSender ? "outgoing" : "incoming")">
+
+                    <span class="material-symbols-outlined">
+
+                        @(message.IsSender
+                            ? "send"
+                            : "inbox")
+
+                    </span>
+
+                    @(message.IsSender
+                        ? "Sent message"
+                        : "Received message")
+
+                </span>
+
+            </div>
+        }
+
+
         <!-- Assigned Categories -->
 
         @if (message.Categories.Count > 0)
@@ -243,6 +313,7 @@
             </div>
         }
 
+
         <!-- Sender Information -->
 
         <div class="postiva-detail-sender">
@@ -253,19 +324,26 @@
 
             </div>
 
+
             <div class="postiva-detail-sender-info">
 
                 <strong>
 
                     @(message.IsSender
+
                         ? "You"
+
                         : message.SenderName)
 
                 </strong>
 
+
                 <span>
+
                     @message.SenderEmail
+
                 </span>
+
 
                 <span class="postiva-detail-recipient">
 
@@ -276,6 +354,9 @@
                 </span>
 
             </div>
+
+
+            <!-- Message Date -->
 
             @if (message.SendDate.HasValue)
             {
@@ -290,6 +371,7 @@
 
         </div>
 
+
         <!-- Message Body -->
 
         <div class="postiva-detail-body">
@@ -297,6 +379,7 @@
             @message.Body
 
         </div>
+
 
         <!-- Reply / Forward -->
 
@@ -314,6 +397,7 @@
                 Reply
 
             </a>
+
 
             <a asp-controller="Mailbox"
                asp-action="Forward"
