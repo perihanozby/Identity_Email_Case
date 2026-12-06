@@ -40,7 +40,12 @@ namespace Identity_Email_Case.ViewComponents
 
             var userMessages = _context.MessageUserStates
                 .AsNoTracking()
-                .Where(x => x.UserId == userId);
+                .Where(x =>
+                    x.UserId == userId &&
+                    (
+                        x.Message.SenderId == userId ||
+                        x.Message.ReceiverId == userId
+                    ));
 
             // Active messages and drafts
 
@@ -128,10 +133,20 @@ namespace Identity_Email_Case.ViewComponents
                         MessageCount = _context.MessageCategories
                             .Count(mc =>
                                 mc.CategoryId == category.CategoryId &&
+
                                 mc.MessageUserState.UserId == userId &&
+
                                 !mc.MessageUserState.IsDeleted &&
+
                                 !mc.MessageUserState.IsPermanentlyDeleted &&
-                                !mc.MessageUserState.Message.IsDraft)
+
+                                !mc.MessageUserState.Message.IsDraft &&
+
+                                (
+                                    mc.MessageUserState.Message.SenderId == userId ||
+
+                                    mc.MessageUserState.Message.ReceiverId == userId
+                                ))
                     })
                     .ToListAsync()
             };

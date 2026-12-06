@@ -4,10 +4,49 @@
 @{
     var isInbox = Model.FolderName == "Inbox";
 
-    var actionName = isInbox ? "Inbox" : "Sent";
+    var isSent = Model.FolderName == "Sent";
+
+    var isStarredFolder = Model.FolderName == "Starred";
+
+    var actionName = Model.FolderName switch
+    {
+        "Sent" => "Sent",
+        "Starred" => "Starred",
+        _ => "Inbox"
+    };
+
+    var emptyIcon = Model.FolderName switch
+    {
+        "Sent" => "send",
+        "Starred" => "star",
+        _ => "inbox"
+    };
+
+    var emptyTitle = Model.FolderName switch
+    {
+        "Sent" => "No sent messages",
+        "Starred" => "No starred messages",
+        _ => "Your inbox is empty"
+    };
+
+    var emptyDescription = Model.FolderName switch
+    {
+        "Sent" => "Messages you send will appear here.",
+
+        "Starred" =>
+            "Star important messages to find them easily.",
+
+        _ => "New messages will appear here."
+    };
+
+    var hasActiveFilter =
+        !string.IsNullOrWhiteSpace(Model.SearchTerm) ||
+        Model.Filter != "all";
 }
 
-<div class="postiva-message-panel">
+<section class="postiva-message-panel">
+
+    <!-- List Header -->
 
     <div class="postiva-list-header">
 
@@ -20,7 +59,8 @@
                asp-route-searchTerm="@Model.SearchTerm"
                asp-route-filter="@Model.Filter"
                class="postiva-refresh"
-               title="Refresh">
+               title="Refresh"
+               aria-label="Refresh">
 
                 <span class="material-symbols-outlined">
                     refresh
@@ -29,6 +69,8 @@
             </a>
 
         </div>
+
+        <!-- Search -->
 
         <form asp-controller="Mailbox"
               asp-action="@actionName"
@@ -44,14 +86,13 @@
                    value="@Model.SearchTerm"
                    placeholder="Search emails..."
                    maxlength="200"
-                   aria-label="Search emails" />
+                   aria-label="Search messages" />
 
             <input type="hidden"
                    name="filter"
                    value="@Model.Filter" />
 
             <button type="submit"
-                    class="postiva-search-submit"
                     aria-label="Search">
 
                 <span class="material-symbols-outlined">
@@ -62,51 +103,60 @@
 
         </form>
 
+        <!-- Filters -->
+
         <div class="postiva-filter-list">
 
             <a asp-controller="Mailbox"
                asp-action="@actionName"
                asp-route-searchTerm="@Model.SearchTerm"
                asp-route-filter="all"
-               class="postiva-filter @(Model.Filter == "all" ? "active" : "")">
+               class="@(Model.Filter == "all" ? "active" : "")">
 
                 All Mail
 
             </a>
 
-            @if (isInbox)
+            @if (isInbox || isStarredFolder)
             {
                 <a asp-controller="Mailbox"
                    asp-action="@actionName"
                    asp-route-searchTerm="@Model.SearchTerm"
                    asp-route-filter="unread"
-                   class="postiva-filter @(Model.Filter == "unread" ? "active" : "")">
+                   class="@(Model.Filter == "unread" ? "active" : "")">
 
                     Unread
 
                 </a>
             }
 
-            <a asp-controller="Mailbox"
-               asp-action="@actionName"
-               asp-route-searchTerm="@Model.SearchTerm"
-               asp-route-filter="starred"
-               class="postiva-filter @(Model.Filter == "starred" ? "active" : "")">
+            @if (!isStarredFolder)
+            {
+                <a asp-controller="Mailbox"
+                   asp-action="@actionName"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   asp-route-filter="starred"
+                   class="@(Model.Filter == "starred" ? "active" : "")">
 
-                Starred
+                    Starred
 
-            </a>
-
-        </div>
-
-        <div class="postiva-result-count">
-
-            @Model.TotalCount
-            @(Model.TotalCount == 1 ? "message" : "messages")
+                </a>
+            }
 
         </div>
 
     </div>
+
+    <!-- Result Count -->
+
+    <div class="postiva-result-count">
+
+        @Model.TotalCount
+        @(Model.TotalCount == 1 ? "message" : "messages")
+
+    </div>
+
+    <!-- Message List -->
 
     <div class="postiva-message-list">
 
@@ -114,42 +164,36 @@
         {
             <div class="postiva-empty-list">
 
-                <div class="postiva-empty-icon">
+                <span class="material-symbols-outlined">
 
-                    <span class="material-symbols-outlined">
-                        @(isInbox ? "inbox" : "send")
-                    </span>
+                    @(hasActiveFilter ? "search_off" : emptyIcon)
 
-                </div>
+                </span>
 
-                @if (!string.IsNullOrWhiteSpace(Model.SearchTerm)
-                     || Model.Filter != "all")
+                <h3>
+
+                    @(hasActiveFilter
+                        ? "No messages found"
+                        : emptyTitle)
+
+                </h3>
+
+                <p>
+
+                    @(hasActiveFilter
+                        ? "Try a different search or filter."
+                        : emptyDescription)
+
+                </p>
+
+                @if (hasActiveFilter)
                 {
-                    <h3>No messages found</h3>
-
-                    <p>Try a different search or filter.</p>
-
                     <a asp-controller="Mailbox"
-                       asp-action="@actionName"
-                       class="postiva-clear-filter">
+                       asp-action="@actionName">
 
                         Clear filters
 
                     </a>
-                }
-                else
-                {
-                    <h3>
-                        @(isInbox
-                            ? "Your inbox is empty"
-                            : "No sent messages")
-                    </h3>
-
-                    <p>
-                        @(isInbox
-                            ? "New messages will appear here."
-                            : "Messages you send will appear here.")
-                    </p>
                 }
 
             </div>
@@ -158,119 +202,188 @@
         {
             @foreach (var message in Model.Messages)
             {
-                var displayName = isInbox
-                    ? message.SenderName
-                    : message.ReceiverName;
+                var showReceiver = message.IsSender;
 
-                var displayEmail = isInbox
-                    ? message.SenderEmail
-                    : message.ReceiverEmail;
+                var displayName = showReceiver
+
+                    ? message.ReceiverName
+
+                    : message.SenderName;
+
+                var displayEmail = showReceiver
+
+                    ? message.ReceiverEmail
+
+                    : message.SenderEmail;
 
                 var avatarInitial =
                     string.IsNullOrWhiteSpace(displayName)
+
                         ? "?"
-                        : displayName.Substring(0, 1).ToUpperInvariant();
 
-               
-<form asp-controller="Mailbox"
-      asp-action="OpenMessage"
-      method="post"
-      class="postiva-message-form">
+                        : displayName.Substring(0, 1)
+                            .ToUpperInvariant();
 
-    <input type="hidden"
-           name="messageId"
-           value="@message.MessageId" />
+                var isSelected =
+                    Model.SelectedMessageId == message.MessageId;
 
-    <input type="hidden"
-           name="folder"
-           value="@Model.FolderName" />
+                <article class="postiva-message-row
+                         @(!message.IsRead ? "unread" : "")
+                         @(isSelected ? "selected" : "")">
 
-    <input type="hidden"
-           name="searchTerm"
-           value="@Model.SearchTerm" />
+                    <!-- Open Message Form -->
 
-    <input type="hidden"
-           name="filter"
-           value="@Model.Filter" />
+                    <form asp-controller="Mailbox"
+                          asp-action="OpenMessage"
+                          method="post"
+                          class="postiva-message-form">
 
-    <button type="submit"
-            class="postiva-message-item
-            @(!message.IsRead ? "unread" : "")
-            @(Model.SelectedMessageId == message.MessageId ? "selected" : "")"
-            aria-label="Open message: @message.Subject">
+                        <input type="hidden"
+                               name="messageId"
+                               value="@message.MessageId" />
 
-        <span class="postiva-message-avatar">
+                        <input type="hidden"
+                               name="folder"
+                               value="@Model.FolderName" />
 
-            @avatarInitial
+                        <input type="hidden"
+                               name="searchTerm"
+                               value="@Model.SearchTerm" />
 
-        </span>
+                        <input type="hidden"
+                               name="filter"
+                               value="@Model.Filter" />
 
-        <span class="postiva-message-content">
+                        <button type="submit"
+                                class="postiva-message-item
+                                @(!message.IsRead ? "unread" : "")
+                                @(isSelected ? "selected" : "")">
 
-            <span class="postiva-message-top">
+                            <!-- Avatar -->
 
-                <span class="postiva-message-name"
-                      title="@displayEmail">
+                            <span class="postiva-message-avatar">
 
-                    @if (!isInbox)
-                    {
-                        <span>To: </span>
-                    }
+                                @avatarInitial
 
-                    @displayName
+                            </span>
 
-                </span>
+                            <!-- Content -->
 
-                @if (message.SendDate.HasValue)
-                {
-                    <time class="postiva-message-date"
-                          datetime="@DateTime.SpecifyKind(message.SendDate.Value, DateTimeKind.Utc).ToString("O")">
+                            <span class="postiva-message-content">
 
-                        @message.SendDate.Value.ToString("dd MMM HH:mm")
+                                <span class="postiva-message-top">
 
-                    </time>
-                }
+                                    <span class="postiva-message-name"
+                                          title="@displayEmail">
 
-            </span>
+                                        @if (showReceiver)
+                                        {
+                                            <span>To: </span>
+                                        }
 
-            <span class="postiva-message-subject">
+                                        @displayName
 
-                @message.Subject
+                                    </span>
 
-            </span>
+                                    @if (message.SendDate.HasValue)
+                                    {
+                                        <time class="postiva-message-date"
+                                              datetime="@DateTime.SpecifyKind(
+                                                  message.SendDate.Value,
+                                                  DateTimeKind.Utc).ToString("O")">
 
-            <span class="postiva-message-preview">
+                                            @message.SendDate.Value
+                                                .ToString("dd MMM")
 
-                @message.Preview
+                                        </time>
+                                    }
 
-            </span>
+                                </span>
 
-            <span class="postiva-message-bottom">
+                                <span class="postiva-message-subject">
 
-                @if (!message.IsRead)
-                {
-                    <span class="postiva-unread-dot"
-                          title="Unread message">
-                    </span>
-                }
+                                    @message.Subject
 
-                <span class="material-symbols-outlined postiva-message-star @(message.IsStarred ? "starred" : "")">
+                                </span>
 
-                    star
+                                <span class="postiva-message-preview">
 
-                </span>
+                                    @message.Preview
 
-            </span>
+                                </span>
 
-        </span>
+                                <span class="postiva-message-bottom">
 
-    </button>
+                                    @if (!message.IsRead)
+                                    {
+                                        <span class="postiva-unread-dot">
+                                        </span>
+                                    }
 
-</form>
+                                </span>
 
+                            </span>
+
+                        </button>
+
+                    </form>
+
+                    <!-- Independent Star Form -->
+
+                    <form asp-controller="Mailbox"
+                          asp-action="SetStarredStatus"
+                          method="post"
+                          class="postiva-star-form">
+
+                        <input type="hidden"
+                               name="messageId"
+                               value="@message.MessageId" />
+
+                        <input type="hidden"
+                               name="isStarred"
+                               value="@((!message.IsStarred)
+                                   .ToString().ToLowerInvariant())" />
+
+                        <input type="hidden"
+                               name="folder"
+                               value="@Model.FolderName" />
+
+                        <input type="hidden"
+                               name="searchTerm"
+                               value="@Model.SearchTerm" />
+
+                        <input type="hidden"
+                               name="filter"
+                               value="@Model.Filter" />
+
+                        <input type="hidden"
+                               name="selectedMessageId"
+                               value="@Model.SelectedMessageId" />
+
+                        <button type="submit"
+                                class="postiva-star-button
+                                @(message.IsStarred ? "is-starred" : "")"
+                                title="@(message.IsStarred
+                                    ? "Remove star"
+                                    : "Add star")"
+                                aria-label="@(message.IsStarred
+                                    ? "Remove star"
+                                    : "Add star")"
+                                aria-pressed="@(message.IsStarred
+                                    .ToString().ToLowerInvariant())">
+
+                            <span class="material-symbols-outlined">
+                                star
+                            </span>
+
+                        </button>
+
+                    </form>
+
+                </article>
             }
         }
 
     </div>
 
-</div>
+</section>

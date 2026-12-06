@@ -10,13 +10,20 @@
 
     var isMailbox = currentController == "Mailbox";
 
-    var isInbox = isMailbox && currentAction == "Inbox";
+    var isInbox = isMailbox &&
+        currentAction == "Inbox";
 
-    var isSent = isMailbox && currentAction == "Sent";
+    var isSent = isMailbox &&
+        currentAction == "Sent";
+
+    var isStarred = isMailbox &&
+        currentAction == "Starred";
 
     var isDrafts = isMailbox &&
-        (currentAction == "Drafts" ||
-         currentAction == "EditDraft");
+        (
+            currentAction == "Drafts" ||
+            currentAction == "EditDraft"
+        );
 }
 
 <aside class="mailbox-sidebar" id="mailboxSidebar">
@@ -86,7 +93,10 @@
 
         <!-- Starred -->
 
-        <span class="sidebar-link pending-link">
+        <a asp-controller="Mailbox"
+           asp-action="Starred"
+           class="sidebar-link @(isStarred ? "active" : "")"
+           aria-current="@(isStarred ? "page" : null)">
 
             <span class="material-symbols-outlined">
                 star
@@ -98,7 +108,7 @@
                 @Model.StarredCount
             </span>
 
-        </span>
+        </a>
 
         <!-- Sent -->
 

@@ -171,7 +171,12 @@ namespace Identity_Email_Case.Services.Concrete
         }
 
 
-        private async Task<MailboxListViewModel> BuildMailboxListAsync(IQueryable<MessageUserState> query,string folderName,string? searchTerm,string? filter)
+
+        private async Task<MailboxListViewModel> BuildMailboxListAsync(
+            IQueryable<MessageUserState> query,
+            string folderName,
+            string? searchTerm,
+            string? filter)
         {
             searchTerm = searchTerm?.Trim() ?? string.Empty;
 
@@ -184,8 +189,15 @@ namespace Identity_Email_Case.Services.Concrete
 
             filter = filter switch
             {
-                "unread" when folderName == "Inbox" => "unread",
-                "starred" => "starred",
+                "unread" when
+                    folderName == "Inbox" ||
+                    folderName == "Starred"
+                        => "unread",
+
+                "starred" when
+                    folderName != "Starred"
+                        => "starred",
+
                 _ => "all"
             };
 
@@ -194,21 +206,27 @@ namespace Identity_Email_Case.Services.Concrete
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
                 query = query.Where(x =>
+
                     x.Message.Subject.Contains(searchTerm) ||
 
                     x.Message.Body.Contains(searchTerm) ||
 
-                    (x.Message.Sender.Name + " " +
-                     x.Message.Sender.Surname).Contains(searchTerm) ||
+                    (
+                        x.Message.Sender.Name + " " +
+                        x.Message.Sender.Surname
+                    ).Contains(searchTerm) ||
 
                     (x.Message.Sender.Email ?? "")
                         .Contains(searchTerm) ||
 
-                    (x.Message.Receiver != null &&
+                    (
+                        x.Message.Receiver != null &&
+
                         (
-                            (x.Message.Receiver.Name + " " +
-                             x.Message.Receiver.Surname)
-                                .Contains(searchTerm) ||
+                            (
+                                x.Message.Receiver.Name + " " +
+                                x.Message.Receiver.Surname
+                            ).Contains(searchTerm) ||
 
                             (x.Message.Receiver.Email ?? "")
                                 .Contains(searchTerm)
@@ -233,11 +251,14 @@ namespace Identity_Email_Case.Services.Concrete
                     break;
             }
 
-            // Sorting and Projection
+            // Projection
 
             var messages = await query
+
                 .OrderByDescending(x => x.Message.SendDate)
+
                 .ThenByDescending(x => x.MessageId)
+
                 .Select(x => new MessageListItemViewModel
                 {
                     MessageId = x.MessageId,
@@ -254,32 +275,45 @@ namespace Identity_Email_Case.Services.Concrete
 
                     ReceiverName =
                         x.Message.Receiver != null
+
                             ? x.Message.Receiver.Name + " " +
                               x.Message.Receiver.Surname
+
                             : string.Empty,
 
                     ReceiverEmail =
                         x.Message.Receiver != null
+
                             ? x.Message.Receiver.Email ?? string.Empty
+
                             : string.Empty,
 
                     ReceiverImageUrl =
                         x.Message.Receiver != null
+
                             ? x.Message.Receiver.ImageUrl
+
                             : null,
 
                     Subject = x.Message.Subject,
 
-                    Preview = x.Message.Body.Length > 100
-                        ? x.Message.Body.Substring(0, 100) + "..."
-                        : x.Message.Body,
+                    Preview =
+                        x.Message.Body.Length > 100
+
+                            ? x.Message.Body.Substring(0, 100) + "..."
+
+                            : x.Message.Body,
 
                     SendDate = x.Message.SendDate,
 
                     IsRead = x.IsRead,
 
-                    IsStarred = x.IsStarred
+                    IsStarred = x.IsStarred,
+
+                    IsSender = x.Message.SenderId == x.UserId
+
                 })
+
                 .ToListAsync();
 
             return new MailboxListViewModel
@@ -644,6 +678,60 @@ namespace Identity_Email_Case.Services.Concrete
 
 
 
+        public async Task<MailboxListViewModel> GetStarredMessagesAsync(
+            string userId,
+            string? searchTerm,
+            string? filter)
+        {
+            var query = _context.MessageUserStates
+
+                .AsNoTracking()
+
+                .Where(x =>
+                    x.UserId == userId &&
+                    x.IsStarred &&
+                    !x.IsDeleted &&
+                    !x.IsPermanentlyDeleted &&
+                    !x.Message.IsDraft &&
+                    (
+                        x.Message.SenderId == userId ||
+                        x.Message.ReceiverId == userId
+                    ));
+
+            return await BuildMailboxListAsync(
+                query,
+                "Starred",
+                searchTerm,
+                filter);
+        }
+
+
+        public async Task<bool> SetStarredStatusAsync(
+            string userId,
+            int messageId,
+            bool isStarred)
+        {
+            var affectedRows = await _context.MessageUserStates
+
+                .Where(x =>
+                    x.UserId == userId &&
+                    x.MessageId == messageId &&
+                    !x.IsDeleted &&
+                    !x.IsPermanentlyDeleted &&
+                    !x.Message.IsDraft &&
+                    (
+                        x.Message.SenderId == userId ||
+                        x.Message.ReceiverId == userId
+                    ))
+
+                .ExecuteUpdateAsync(setters => setters
+
+                    .SetProperty(
+                        x => x.IsStarred,
+                        isStarred));
+
+            return affectedRows > 0;
+        }
 
 
     }

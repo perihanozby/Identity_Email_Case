@@ -1,4 +1,5 @@
-﻿using Identity_Email_Case.Enums;
+﻿
+using Identity_Email_Case.Enums;
 using Identity_Email_Case.ViewModels;
 
 namespace Identity_Email_Case.Services.Abstract
@@ -28,7 +29,6 @@ namespace Identity_Email_Case.Services.Abstract
             int messageId,
             bool isRead);
 
-
         Task<ComposeMessageViewModel?> PrepareReplyAsync(
             string userId,
             int messageId);
@@ -38,8 +38,19 @@ namespace Identity_Email_Case.Services.Abstract
             int messageId);
 
         Task<MessageSendResult> SendDraftAsync(
-    string userId,
-    ComposeMessageViewModel model);
+            string userId,
+            ComposeMessageViewModel model);
 
+        // Starred Messages
+
+        Task<MailboxListViewModel> GetStarredMessagesAsync(
+            string userId,
+            string? searchTerm,
+            string? filter);
+
+        Task<bool> SetStarredStatusAsync(
+            string userId,
+            int messageId,
+            bool isStarred);
     }
 }

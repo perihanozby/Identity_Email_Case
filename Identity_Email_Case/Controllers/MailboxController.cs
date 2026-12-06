@@ -274,6 +274,7 @@ namespace Identity_Email_Case.Controllers
             return View(model);
         }
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> OpenMessage(
@@ -290,21 +291,32 @@ namespace Identity_Email_Case.Controllers
             }
 
             var detail = await _messageService
-                .GetMessageDetailAsync(userId, messageId);
+                .GetMessageDetailAsync(
+                    userId,
+                    messageId);
 
             if (detail == null)
             {
                 return NotFound();
             }
 
-            var actionName = detail.IsSender
-                ? nameof(Sent)
-                : nameof(Inbox);
+            var actionName = ResolveMailboxAction(
+                folder,
+                detail);
+
+            if (actionName == nameof(Starred) &&
+                !detail.IsStarred)
+            {
+                return NotFound();
+            }
 
             if (!detail.IsRead)
             {
                 var updated = await _messageService
-                    .SetReadStatusAsync(userId, messageId, true);
+                    .SetReadStatusAsync(
+                        userId,
+                        messageId,
+                        true);
 
                 if (!updated)
                 {
@@ -312,13 +324,17 @@ namespace Identity_Email_Case.Controllers
                 }
             }
 
-            return RedirectToAction(actionName, new
-            {
-                messageId,
-                searchTerm,
-                filter
-            });
+            return RedirectToAction(
+                actionName,
+                new
+                {
+                    messageId,
+                    searchTerm,
+                    filter
+                });
         }
+
+
 
 
         [HttpPost]
@@ -326,6 +342,7 @@ namespace Identity_Email_Case.Controllers
         public async Task<IActionResult> SetReadStatus(
             int messageId,
             bool isRead,
+            string? folder,
             string? searchTerm,
             string? filter)
         {
@@ -337,9 +354,21 @@ namespace Identity_Email_Case.Controllers
             }
 
             var detail = await _messageService
-                .GetMessageDetailAsync(userId, messageId);
+                .GetMessageDetailAsync(
+                    userId,
+                    messageId);
 
             if (detail == null)
+            {
+                return NotFound();
+            }
+
+            var actionName = ResolveMailboxAction(
+                folder,
+                detail);
+
+            if (actionName == nameof(Starred) &&
+                !detail.IsStarred)
             {
                 return NotFound();
             }
@@ -355,21 +384,22 @@ namespace Identity_Email_Case.Controllers
                 return NotFound();
             }
 
-            var actionName = detail.IsSender
-                ? nameof(Sent)
-                : nameof(Inbox);
-
             TempData["SuccessMessage"] = isRead
+
                 ? "Message marked as read."
+
                 : "Message marked as unread.";
 
-            return RedirectToAction(actionName, new
-            {
-                messageId,
-                searchTerm,
-                filter
-            });
+            return RedirectToAction(
+                actionName,
+                new
+                {
+                    messageId,
+                    searchTerm,
+                    filter
+                });
         }
+
 
 
         [HttpGet]
@@ -547,6 +577,136 @@ namespace Identity_Email_Case.Controllers
                 "Your draft has been discarded.";
 
             return RedirectToAction(nameof(Drafts));
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> Starred(
+            string? searchTerm,
+            string? filter = "all",
+            int? messageId = null)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var model = await _messageService
+                .GetStarredMessagesAsync(
+                    userId,
+                    searchTerm,
+                    filter);
+
+            if (messageId.HasValue)
+            {
+                var detail = await _messageService
+                    .GetMessageDetailAsync(
+                        userId,
+                        messageId.Value);
+
+                if (detail == null || !detail.IsStarred)
+                {
+                    return NotFound();
+                }
+
+                model.SelectedMessageId = detail.MessageId;
+
+                model.SelectedMessage = detail;
+            }
+
+            return View(model);
+        }
+
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetStarredStatus(
+            int messageId,
+            bool isStarred,
+            string? folder,
+            string? searchTerm,
+            string? filter,
+            int? selectedMessageId = null)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var detail = await _messageService
+                .GetMessageDetailAsync(
+                    userId,
+                    messageId);
+
+            if (detail == null)
+            {
+                return NotFound();
+            }
+
+            var updated = await _messageService
+                .SetStarredStatusAsync(
+                    userId,
+                    messageId,
+                    isStarred);
+
+            if (!updated)
+            {
+                return NotFound();
+            }
+
+            var actionName = ResolveMailboxAction(
+                folder,
+                detail);
+
+            // Yıldızı kaldırılan mesaj Starred klasöründen çıkar.
+
+            if (actionName == nameof(Starred) &&
+                !isStarred &&
+                selectedMessageId == messageId)
+            {
+                selectedMessageId = null;
+            }
+
+            TempData["SuccessMessage"] = isStarred
+
+                ? "Message added to starred."
+
+                : "Message removed from starred.";
+
+            return RedirectToAction(
+                actionName,
+                new
+                {
+                    messageId = selectedMessageId,
+                    searchTerm,
+                    filter
+                });
+        }
+
+
+
+        private string ResolveMailboxAction(
+            string? folder,
+            MessageDetailViewModel detail)
+        {
+            if (string.Equals(
+                    folder,
+                    "Starred",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return nameof(Starred);
+            }
+
+            return detail.IsSender
+
+                ? nameof(Sent)
+
+                : nameof(Inbox);
         }
 
 
