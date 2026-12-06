@@ -1,0 +1,480 @@
+﻿@model Identity_Email_Case.ViewModels.ProfileViewModel
+
+@{
+    Layout = "~/Views/Shared/_MailboxLayout.cshtml";
+
+    ViewData["Title"] = "Account Settings";
+}
+
+<link rel="stylesheet"
+      href="~/css/profile.css"
+      asp-append-version="true" />
+
+<div class="postiva-profile-page">
+
+    <header class="profile-page-header">
+
+        <div class="profile-eyebrow">
+            ACCOUNT
+        </div>
+
+        <h1>Account Settings</h1>
+
+        <p>
+            Manage your personal information
+            and account security.
+        </p>
+
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+    <div asp-validation-summary="ModelOnly"
+         class="profile-validation-summary">
+    </div>
+
+    <!-- PERSONAL INFORMATION -->
+
+    <section class="profile-card">
+
+        <div class="profile-card-heading">
+
+            <div class="profile-section-icon">
+
+                <span class="material-symbols-outlined">
+                    person
+                </span>
+
+            </div>
+
+            <div>
+
+                <h2>Personal Information</h2>
+
+                <p>Update your profile details.</p>
+
+            </div>
+
+        </div>
+
+        <!-- PROFILE PHOTO -->
+
+        <div class="profile-photo-section">
+
+            <div class="profile-avatar">
+
+                @if (!string.IsNullOrWhiteSpace(
+                    Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl"
+                         id="profilePhoto"
+                         alt="Profile photo" />
+                }
+                else
+                {
+                    <span id="profileInitials">
+                        @Model.Initials
+                    </span>
+                }
+
+            </div>
+
+            <div class="profile-photo-content">
+
+                <h3>Profile photo</h3>
+
+                <p>
+                    JPG or PNG. Maximum file size: 2 MB.
+                </p>
+
+                <div class="profile-photo-actions">
+
+                    <form asp-controller="Profile"
+                          asp-action="UploadPhoto"
+                          method="post"
+                          enctype="multipart/form-data"
+                          id="uploadPhotoForm">
+
+                        <input type="file"
+                               name="photo"
+                               id="profilePhotoInput"
+                               accept=".jpg,.jpeg,.png"
+                               class="visually-hidden"
+                               required />
+
+                        <button type="button"
+                                id="selectPhotoButton"
+                                class="profile-secondary-button">
+
+                            <span class="material-symbols-outlined">
+                                upload
+                            </span>
+
+                            Choose photo
+
+                        </button>
+
+                        <button type="submit"
+                                id="uploadPhotoButton"
+                                class="profile-primary-button"
+                                hidden>
+
+                            Upload
+
+                        </button>
+
+                    </form>
+
+                    @if (!string.IsNullOrWhiteSpace(
+                        Model.ImageUrl))
+                    {
+                        <form asp-controller="Profile"
+                              asp-action="RemovePhoto"
+                              method="post"
+                              onsubmit="return confirm('Remove your profile photo?');">
+
+                            <button type="submit"
+                                    class="profile-danger-button">
+
+                                Remove
+
+                            </button>
+
+                        </form>
+                    }
+
+                </div>
+
+                <div id="selectedPhotoName"
+                     class="profile-file-name"
+                     aria-live="polite">
+                </div>
+
+                <div id="photoValidationError"
+                     class="profile-field-error"
+                     aria-live="polite">
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- UPDATE PROFILE FORM -->
+
+        <form asp-controller="Profile"
+              asp-action="UpdateProfile"
+              method="post">
+
+            <div class="profile-form-grid">
+
+                <div class="profile-field">
+
+                    <label asp-for="Profile.Name"></label>
+
+                    <input asp-for="Profile.Name"
+                           autocomplete="given-name"
+                           maxlength="50"
+                           class="profile-input" />
+
+                    <span asp-validation-for="Profile.Name"
+                          class="profile-field-error">
+                    </span>
+
+                </div>
+
+                <div class="profile-field">
+
+                    <label asp-for="Profile.Surname"></label>
+
+                    <input asp-for="Profile.Surname"
+                           autocomplete="family-name"
+                           maxlength="50"
+                           class="profile-input" />
+
+                    <span asp-validation-for="Profile.Surname"
+                          class="profile-field-error">
+                    </span>
+
+                </div>
+
+                <div class="profile-field">
+
+                    <label for="profileUsername">
+                        Username
+                    </label>
+
+                    <input id="profileUsername"
+                           value="@Model.UserName"
+                           class="profile-input"
+                           readonly />
+
+                </div>
+
+                <div class="profile-field">
+
+                    <label for="profileEmail">
+                        Email address
+                    </label>
+
+                    <input id="profileEmail"
+                           value="@Model.Email"
+                           class="profile-input"
+                           readonly />
+
+                    @if (Model.EmailConfirmed)
+                    {
+                        <span class="profile-verified">
+
+                            <span class="material-symbols-outlined">
+                                verified
+                            </span>
+
+                            Email verified
+
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="profile-not-verified">
+
+                            Email not verified
+
+                        </span>
+                    }
+
+                </div>
+
+            </div>
+
+            <div class="profile-card-footer">
+
+                <button type="submit"
+                        class="profile-primary-button">
+
+                    <span class="material-symbols-outlined">
+                        save
+                    </span>
+
+                    Save changes
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- ACCOUNT SECURITY -->
+
+    <section class="profile-card"
+             id="account-security">
+
+        <div class="profile-card-heading">
+
+            <div class="profile-section-icon">
+
+                <span class="material-symbols-outlined">
+                    shield_lock
+                </span>
+
+            </div>
+
+            <div>
+
+                <h2>Account Security</h2>
+
+                <p>
+                    Keep your account protected
+                    with a strong password.
+                </p>
+
+            </div>
+
+        </div>
+
+        <form asp-controller="Profile"
+              asp-action="ChangePassword"
+              method="post">
+
+            <div class="profile-password-fields">
+
+                <div class="profile-field">
+
+                    <label asp-for="Password.CurrentPassword">
+                    </label>
+
+                    <div class="profile-password-wrapper">
+
+                        <input asp-for="Password.CurrentPassword"
+                               type="password"
+                               autocomplete="current-password"
+                               class="profile-input"
+                               maxlength="100" />
+
+                        <button type="button"
+                                class="profile-password-toggle"
+                                aria-label="Show password"
+                                aria-pressed="false">
+
+                            <span class="material-symbols-outlined">
+                                visibility
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                    <span asp-validation-for="Password.CurrentPassword"
+                          class="profile-field-error">
+                    </span>
+
+                </div>
+
+                <div class="profile-field">
+
+                    <label asp-for="Password.NewPassword">
+                    </label>
+
+                    <div class="profile-password-wrapper">
+
+                        <input asp-for="Password.NewPassword"
+                               type="password"
+                               autocomplete="new-password"
+                               class="profile-input"
+                               maxlength="100" />
+
+                        <button type="button"
+                                class="profile-password-toggle"
+                                aria-label="Show password"
+                                aria-pressed="false">
+
+                            <span class="material-symbols-outlined">
+                                visibility
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                    <span asp-validation-for="Password.NewPassword"
+                          class="profile-field-error">
+                    </span>
+
+                </div>
+
+                <div class="profile-password-requirements">
+
+                    <strong>Password requirements</strong>
+
+                    <div>
+                        At least 8 characters
+                    </div>
+
+                    <div>
+                        Uppercase and lowercase letters
+                    </div>
+
+                    <div>
+                        At least one number
+                    </div>
+
+                    <div>
+                        At least one special character
+                    </div>
+
+                </div>
+
+                <div class="profile-field">
+
+                    <label asp-for="Password.ConfirmPassword">
+                    </label>
+
+                    <div class="profile-password-wrapper">
+
+                        <input asp-for="Password.ConfirmPassword"
+                               type="password"
+                               autocomplete="new-password"
+                               class="profile-input"
+                               maxlength="100" />
+
+                        <button type="button"
+                                class="profile-password-toggle"
+                                aria-label="Show password"
+                                aria-pressed="false">
+
+                            <span class="material-symbols-outlined">
+                                visibility
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                    <span asp-validation-for="Password.ConfirmPassword"
+                          class="profile-field-error">
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="profile-card-footer">
+
+                <button type="submit"
+                        class="profile-primary-button">
+
+                    <span class="material-symbols-outlined">
+                        lock_reset
+                    </span>
+
+                    Update password
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/profile.js"
+            asp-append-version="true">
+    </script>
+}

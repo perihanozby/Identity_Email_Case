@@ -30,6 +30,9 @@
     var isCategory = isMailbox &&
         currentAction == "Category";
 
+        var isSettings = currentController == "Profile" &&
+    currentAction == "Index";
+
     int? currentCategoryId = null;
 
     if (int.TryParse(
@@ -230,15 +233,18 @@
 
         <!-- Settings -->
 
-        <span class="sidebar-link pending-link">
+       <a asp-controller="Profile"
+   asp-action="Index"
+   class="sidebar-link @(isSettings ? "active" : "")"
+   aria-current="@(isSettings ? "page" : null)">
 
-            <span class="material-symbols-outlined">
-                settings
-            </span>
+    <span class="material-symbols-outlined">
+        settings
+    </span>
 
-            Settings
+    <span>Settings</span>
 
-        </span>
+</a>
 
         <!-- User Profile -->
 

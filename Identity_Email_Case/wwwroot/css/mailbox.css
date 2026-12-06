@@ -2471,3 +2471,230 @@ a.postiva-detail-secondary {
         flex-wrap: wrap;
     }
 }
+
+/* =========================================
+   POSTIVA - ACCOUNT AVATAR & DROPDOWN
+   ========================================= */
+
+.postiva-account-dropdown {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+
+/* Navbar avatar */
+
+.mailbox-navbar .postiva-avatar-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    flex-shrink: 0;
+    padding: 0;
+    border: 1px solid #E2E5ED;
+    border-radius: 50%;
+    background: #E2E7FF;
+    color: #3448A5;
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+}
+
+    .mailbox-navbar .postiva-avatar-trigger:hover {
+        box-shadow: 0 0 0 3px rgba(52, 72, 165, 0.12);
+    }
+
+    .mailbox-navbar .postiva-avatar-trigger:focus-visible {
+        outline: 2px solid #3448A5;
+        outline-offset: 3px;
+    }
+
+
+/* Profile image */
+
+.postiva-account-dropdown .postiva-avatar-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+}
+
+.postiva-avatar-initials {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+
+/* Dropdown container */
+
+.postiva-account-menu {
+    min-width: 270px;
+    max-width: calc(100vw - 24px);
+    padding: 8px;
+    margin-top: 10px !important;
+    border: 1px solid #E2E5ED;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: 0 10px 30px rgba(25, 33, 61, 0.12);
+    z-index: 1050;
+}
+
+
+/* Account information */
+
+.postiva-account-menu-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+}
+
+.postiva-account-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #E2E7FF;
+    color: #3448A5;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.postiva-account-menu-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+    .postiva-account-menu-info strong {
+        color: #19213D;
+        font-size: 13px;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .postiva-account-menu-info small {
+        color: #757683;
+        font-size: 11px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+
+/* Dropdown links */
+
+.postiva-account-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border-radius: 7px;
+    color: #4B505B;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+    .postiva-account-menu-item .material-symbols-outlined {
+        font-size: 19px;
+    }
+
+    .postiva-account-menu-item:hover {
+        background: #F5F6FA;
+        color: #3448A5;
+    }
+
+    .postiva-account-menu-item:active {
+        background: #E2E7FF;
+        color: #3448A5;
+    }
+
+    .postiva-account-menu-item.text-danger:hover {
+        background: #FEF2F2;
+        color: #BA1A1A !important;
+    }
+
+.postiva-account-menu .dropdown-divider {
+    margin: 5px 0;
+    border-color: #EEF0F5;
+}
+
+.postiva-account-menu form {
+    margin: 0;
+}
+
+
+/* Navbar alignment */
+
+.mailbox-navbar .navbar-right {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.mailbox-navbar .navbar-navigation {
+    flex-shrink: 0;
+}
+
+.mailbox-navbar .navbar-link {
+    white-space: nowrap;
+}
+
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .mailbox-navbar .postiva-avatar-trigger {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        min-height: 34px;
+    }
+
+    .postiva-account-menu {
+        min-width: 245px;
+    }
+}
+
+/* Sidebar profile avatar isolation */
+
+.mailbox-sidebar .sidebar-profile .profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #E2E7FF;
+    color: #3448A5;
+}
+
+    .mailbox-sidebar .sidebar-profile .profile-avatar img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }

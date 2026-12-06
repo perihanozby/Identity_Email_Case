@@ -5,6 +5,9 @@ using Microsoft.EntityFrameworkCore;
 using Identity_Email_Case.Options;
 using Identity_Email_Case.Services.Abstract;
 using Identity_Email_Case.Services.Concrete;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,6 +67,7 @@ builder.Services.AddScoped<IMessageService, MessageService>();
 builder.Services.AddScoped<IDraftService, DraftService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
+builder.Services.AddScoped<IProfileImageService,ProfileImageService>();
 
 builder.Services.Configure<VerificationCodeSettings>(builder.Configuration.GetSection("VerificationCodeSettings"));
 
@@ -84,6 +88,39 @@ builder.Services.AddSession(options =>
     options.Cookie.SameSite = SameSiteMode.Lax;
 });
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode =
+        StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy(
+        "ProfilePasswordChange",
+        httpContext =>
+        {
+            var userId = httpContext.User
+                .FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var partitionKey = userId
+                ?? httpContext.Connection
+                    .RemoteIpAddress?.ToString()
+                ?? "anonymous";
+
+            return RateLimitPartition
+                .GetFixedWindowLimiter(
+                    partitionKey,
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 5,
+
+                        Window = TimeSpan.FromMinutes(5),
+
+                        QueueLimit = 0,
+
+                        AutoReplenishment = true
+                    });
+        });
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -99,7 +136,7 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseSession();
 app.UseAuthentication();
-
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapStaticAssets();

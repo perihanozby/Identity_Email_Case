@@ -1,0 +1,144 @@
+﻿@model Identity_Email_Case.ViewModels.NavbarUserViewModel
+
+<div class="dropdown postiva-account-dropdown">
+
+    <!-- Navbar Avatar -->
+
+    <button type="button"
+            class="navbar-avatar postiva-avatar-trigger"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-label="Account menu"
+            title="@Model.FullName">
+
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl"
+                 alt="Profile photo"
+                 width="36"
+                 height="36"
+                 class="postiva-avatar-image" />
+        }
+        else
+        {
+            <span class="postiva-avatar-initials">
+                @Model.Initials
+            </span>
+        }
+
+    </button>
+
+    <!-- Account Dropdown -->
+
+    <ul class="dropdown-menu dropdown-menu-end postiva-account-menu">
+
+        <li>
+
+            <div class="postiva-account-menu-header">
+
+                <div class="postiva-account-avatar">
+
+                    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                    {
+                        <img src="@Model.ImageUrl"
+                             alt="Profile photo"
+                             width="44"
+                             height="44"
+                             class="postiva-avatar-image" />
+                    }
+                    else
+                    {
+                        <span>
+                            @Model.Initials
+                        </span>
+                    }
+
+                </div>
+
+                <div class="postiva-account-menu-info">
+
+                    <strong>@Model.FullName</strong>
+
+                    <small>
+                        @($"@{Model.UserName}")
+                    </small>
+
+                    <small>@Model.Email</small>
+
+                </div>
+
+            </div>
+
+        </li>
+
+        <li>
+            <hr class="dropdown-divider" />
+        </li>
+
+        <!-- Account Settings -->
+
+        <li>
+
+            <a asp-controller="Profile"
+               asp-action="Index"
+               class="dropdown-item postiva-account-menu-item">
+
+                <span class="material-symbols-outlined">
+                    manage_accounts
+                </span>
+
+                <span>Account Settings</span>
+
+            </a>
+
+        </li>
+
+        <!-- Change Password -->
+
+        <li>
+
+            <a asp-controller="Profile"
+               asp-action="Index"
+               asp-fragment="account-security"
+               class="dropdown-item postiva-account-menu-item">
+
+                <span class="material-symbols-outlined">
+                    lock
+                </span>
+
+                <span>Change Password</span>
+
+            </a>
+
+        </li>
+
+        <li>
+            <hr class="dropdown-divider" />
+        </li>
+
+        <!-- Logout -->
+
+        <li>
+
+            <form asp-controller="Login"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit"
+                        class="dropdown-item postiva-account-menu-item text-danger">
+
+                    <span class="material-symbols-outlined">
+                        logout
+                    </span>
+
+                    <span>Sign Out</span>
+
+                </button>
+
+            </form>
+
+        </li>
+
+    </ul>
+
+</div>
